@@ -88,6 +88,18 @@ public sealed record NodeSettings
     /// </summary>
     public bool MicProcessing { get; init; } = true;
 
+    /// <summary>
+    /// Transmit microphone noise reduction mode (<see cref="Audio.MicNoiseReductionMode.Off"/>,
+    /// <see cref="Audio.MicNoiseReductionMode.Standard"/>, or <see cref="Audio.MicNoiseReductionMode.Strong"/>).
+    /// </summary>
+    public Audio.MicNoiseReductionMode MicNoiseReduction { get; init; } = Audio.MicNoiseReductionMode.Standard;
+
+    /// <summary>
+    /// Android Auto: automatically use <see cref="Audio.MicNoiseReductionMode.Strong"/> while connected to a car
+    /// (unless <see cref="MicNoiseReduction"/> is explicitly <see cref="Audio.MicNoiseReductionMode.Off"/>).
+    /// </summary>
+    public bool AutoStrongNoiseReductionInCar { get; init; } = true;
+
     /// <summary>Receive (speaker) audio gain, 1.0 = unity.</summary>
     public float RxGain { get; init; } = 1.0f;
 

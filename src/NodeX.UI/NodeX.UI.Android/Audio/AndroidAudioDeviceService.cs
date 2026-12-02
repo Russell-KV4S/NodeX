@@ -19,9 +19,13 @@ public sealed class AndroidAudioDeviceService : IAudioDeviceService
 {
     private const int IdleReleaseMs = 15_000;
     private const int IdleCheckPeriodMs = 5_000;
+    private const int PreferredCaptureRate = 16_000;
 
     private static int _loudnessTargetMb;
     private static event Action? LoudnessBoostChanged;
+
+    private static int _micNoiseReductionMode = (int)MicNoiseReductionMode.Standard;
+    private static event Action? MicNoiseReductionChanged;
 
     /// <summary>
     /// Updates Android's native <see cref="LoudnessEnhancer"/> target boost for active and future tracks.
@@ -34,12 +38,28 @@ public sealed class AndroidAudioDeviceService : IAudioDeviceService
             LoudnessBoostChanged?.Invoke();
     }
 
+    /// <summary>
+    /// Updates whether Android's native <see cref="NoiseSuppressor"/> / <see cref="AcousticEchoCanceler"/>
+    /// are attached to active and future capture streams (enabled only for <see cref="MicNoiseReductionMode.Standard"/>).
+    /// Safe to call from any thread.
+    /// </summary>
+    public static void SetMicNoiseReduction(MicNoiseReductionMode effectiveMode)
+    {
+        int next = (int)MicNoiseReductionPolicy.Sanitize(effectiveMode);
+        if (Interlocked.Exchange(ref _micNoiseReductionMode, next) != next)
+            MicNoiseReductionChanged?.Invoke();
+    }
+
     // Lock ordering invariant: ALWAYS acquire _gate before _trackLock; never acquire _gate while holding _trackLock.
     private readonly object _gate = new();
     private readonly object _trackLock = new();
     private readonly PlaybackStallDetector _stallDetector = new();
 
     private AudioRecord? _record;
+    private NoiseSuppressor? _noiseSuppressor;
+    private AcousticEchoCanceler? _echoCanceler;
+    private PcmResampler? _captureResampler;
+    private int _captureRate = AudioFormat.SampleRate;
     private AudioTrack? _track;
     private LoudnessEnhancer? _loudnessEnhancer;
     private Timer? _idleTimer;
@@ -89,36 +109,162 @@ public sealed class AndroidAudioDeviceService : IAudioDeviceService
             if (_captureRunning) return;
             _onPcm = onPcmSampleBlock;
 
-            int min = AudioRecord.GetMinBufferSize(AudioFormat.SampleRate, ChannelIn.Mono, Encoding.Pcm16bit);
-            int bufBytes = Math.Max(min, AudioFormat.SamplesPerFrame * 2 * 4);
-            _record = new AudioRecord(AudioSource.VoiceCommunication, AudioFormat.SampleRate,
-                ChannelIn.Mono, Encoding.Pcm16bit, bufBytes);
-
-            if (_record.State != State.Initialized)
+            int usedRate = AudioFormat.SampleRate;
+            AudioRecord? record = TryCreateAudioRecord(PreferredCaptureRate);
+            if (record != null)
             {
-                _record.Release();
-                _record = null;
+                usedRate = PreferredCaptureRate;
+            }
+            else
+            {
+                record = TryCreateAudioRecord(AudioFormat.SampleRate);
+            }
+
+            if (record == null)
+            {
+                _onPcm = null;
                 throw new InvalidOperationException(
                     "Microphone could not be opened. Is RECORD_AUDIO granted and the mic free?");
             }
 
-            _record.StartRecording();
+            _record = record;
+            _captureRate = usedRate;
+            _captureResampler = usedRate == AudioFormat.SampleRate
+                ? null
+                : new PcmResampler(usedRate, AudioFormat.SampleRate);
+
+            MicNoiseReductionChanged += OnMicNoiseReductionChanged;
+            ApplyCaptureEffectsLocked(record);
+
+            record.StartRecording();
             _captureRunning = true;
             _captureThread = new Thread(CaptureLoop) { IsBackground = true, Name = "NodeX-Capture" };
             _captureThread.Start();
         }
     }
 
+    private static AudioRecord? TryCreateAudioRecord(int sampleRate)
+    {
+        AudioRecord? record = null;
+        try
+        {
+            int min = AudioRecord.GetMinBufferSize(sampleRate, ChannelIn.Mono, Encoding.Pcm16bit);
+            if (min <= 0) return null;
+            int samplesPerFrame = sampleRate * AudioFormat.FrameMilliseconds / 1000;
+            int bufBytes = Math.Max(min, samplesPerFrame * 2 * 4);
+            record = new AudioRecord(AudioSource.VoiceCommunication, sampleRate,
+                ChannelIn.Mono, Encoding.Pcm16bit, bufBytes);
+            if (record.State == State.Initialized) return record;
+        }
+        catch (Exception ex)
+        {
+            DiagnosticLog.Default.Detail("audio", $"AudioRecord({sampleRate} Hz) failed: {ex.Message}");
+        }
+
+        try { record?.Release(); } catch (Exception) { /* best effort */ }
+        return null;
+    }
+
+    private void OnMicNoiseReductionChanged()
+    {
+        lock (_gate)
+        {
+            if (_captureRunning && _record != null)
+                ApplyCaptureEffectsLocked(_record);
+        }
+    }
+
+    private void ApplyCaptureEffectsLocked(AudioRecord record)
+    {
+        var effectiveMode = (MicNoiseReductionMode)Volatile.Read(ref _micNoiseReductionMode);
+        bool wantDeviceNs = MicNoiseReductionPolicy.ShouldUseDeviceNoiseSuppressor(effectiveMode);
+
+        if (!wantDeviceNs)
+        {
+            ReleaseCaptureEffectsLocked();
+            DiagnosticLog.Default.Info("audio",
+                $"capture active: rate={_captureRate} Hz, mode={effectiveMode}, nativeNS=off, aec=off");
+            return;
+        }
+
+        int sessionId = record.AudioSessionId;
+        bool nsOn = false;
+        bool aecOn = false;
+
+        if (sessionId > 0)
+        {
+            if (_noiseSuppressor == null && NoiseSuppressor.IsAvailable)
+            {
+                try
+                {
+                    _noiseSuppressor = NoiseSuppressor.Create(sessionId);
+                    _noiseSuppressor?.SetEnabled(true);
+                }
+                catch (Exception ex)
+                {
+                    DiagnosticLog.Default.Detail("audio", $"NoiseSuppressor unavailable: {ex.Message}");
+                    ReleaseEffect(ref _noiseSuppressor);
+                }
+            }
+            nsOn = _noiseSuppressor is { Enabled: true };
+
+            if (_echoCanceler == null && AcousticEchoCanceler.IsAvailable)
+            {
+                try
+                {
+                    _echoCanceler = AcousticEchoCanceler.Create(sessionId);
+                    _echoCanceler?.SetEnabled(true);
+                }
+                catch (Exception ex)
+                {
+                    DiagnosticLog.Default.Detail("audio", $"AcousticEchoCanceler unavailable: {ex.Message}");
+                    ReleaseEffect(ref _echoCanceler);
+                }
+            }
+            aecOn = _echoCanceler is { Enabled: true };
+        }
+
+        DiagnosticLog.Default.Info("audio",
+            $"capture active: rate={_captureRate} Hz, mode={effectiveMode}, nativeNS={nsOn}, aec={aecOn}");
+    }
+
+    private void ReleaseCaptureEffectsLocked()
+    {
+        ReleaseEffect(ref _noiseSuppressor);
+        ReleaseEffect(ref _echoCanceler);
+    }
+
+    private static void ReleaseEffect<T>(ref T? effect) where T : AudioEffect
+    {
+        var current = effect;
+        effect = null;
+        if (current == null) return;
+        try { current.SetEnabled(false); } catch (Exception) { /* best effort */ }
+        try { current.Release(); } catch (Exception) { /* best effort */ }
+    }
+
     private void CaptureLoop()
     {
-        short[] buffer = new short[AudioFormat.SamplesPerFrame];
+        int captureSamples = _captureRate * AudioFormat.FrameMilliseconds / 1000;
+        short[] buffer = new short[captureSamples];
+        var resampler = _captureResampler;
+        short[]? outBuffer = resampler != null ? new short[resampler.MaxOutputSamples(captureSamples)] : null;
         var record = _record;
         while (_captureRunning && record != null)
         {
             int n = record.Read(buffer, 0, buffer.Length);
             if (n > 0)
             {
-                _onPcm?.Invoke(buffer.AsMemory(0, n));
+                if (resampler != null && outBuffer != null)
+                {
+                    int outCount = resampler.Process(buffer.AsSpan(0, n), outBuffer);
+                    if (outCount > 0)
+                        _onPcm?.Invoke(outBuffer.AsMemory(0, outCount));
+                }
+                else
+                {
+                    _onPcm?.Invoke(buffer.AsMemory(0, n));
+                }
             }
             else if (n < 0)
             {
@@ -134,6 +280,7 @@ public sealed class AndroidAudioDeviceService : IAudioDeviceService
         lock (_gate)
         {
             _captureRunning = false;
+            MicNoiseReductionChanged -= OnMicNoiseReductionChanged;
             thread = _captureThread;
             _captureThread = null;
         }
@@ -142,8 +289,11 @@ public sealed class AndroidAudioDeviceService : IAudioDeviceService
         thread?.Join(500);
         lock (_gate)
         {
+            ReleaseCaptureEffectsLocked();
             _record?.Release();
             _record = null;
+            _captureResampler = null;
+            _captureRate = AudioFormat.SampleRate;
             _onPcm = null;
         }
     }

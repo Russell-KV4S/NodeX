@@ -110,6 +110,15 @@ public sealed class NodeRuntime : IAsyncDisposable
     /// <summary>Active manual microphone gain multiplier (updated immediately for live sliders).</summary>
     public float LiveMicGain { get; private set; } = 1.0f;
 
+    /// <summary>Effective transmit noise reduction mode (resolved from settings and car state).</summary>
+    public MicNoiseReductionMode LiveMicNoiseReduction { get; private set; } = MicNoiseReductionMode.Standard;
+
+    /// <summary>Whether the device is currently connected to a car (Android Auto).</summary>
+    public bool IsInCar { get; private set; }
+
+    /// <summary>Raised when the effective transmit noise reduction mode changes.</summary>
+    public event Action<MicNoiseReductionMode>? MicNoiseReductionChanged;
+
     /// <summary>Active receive auto-level toggle (updated immediately for live switches).</summary>
     public bool LiveRxAutoLevel { get; private set; }
 
@@ -147,6 +156,35 @@ public sealed class NodeRuntime : IAsyncDisposable
         LiveMicGain = gain;
         foreach (var link in Links)
             link.Audio.MicGain = gain;
+    }
+
+    /// <summary>
+    /// Updates whether the device is currently connected to a car (Android Auto) and refreshes the
+    /// effective transmit noise reduction mode on all active links and platform audio backends.
+    /// </summary>
+    public void SetInCar(bool inCar)
+    {
+        if (IsInCar == inCar) return;
+        IsInCar = inCar;
+        RefreshLiveMicAudio();
+    }
+
+    private void RefreshLiveMicAudio()
+    {
+        var s = Config.Settings;
+        var effective = MicNoiseReductionPolicy.ResolveEffective(
+            s.MicNoiseReduction,
+            IsInCar,
+            s.AutoStrongNoiseReductionInCar);
+        bool changed = LiveMicNoiseReduction != effective;
+        LiveMicNoiseReduction = effective;
+        foreach (var link in Links)
+        {
+            link.Audio.MicProcessing = s.MicProcessing;
+            link.Audio.MicNoiseReduction = effective;
+        }
+        if (changed)
+            MicNoiseReductionChanged?.Invoke(effective);
     }
 
     // ----- registration state -----
@@ -579,6 +617,7 @@ public sealed class NodeRuntime : IAsyncDisposable
             Log.Detailed = cfg.Settings.DetailedLogging;
             SetLiveRxAudio(cfg.Settings.RxGain, cfg.Settings.RxAutoLevel, cfg.Settings.RxLoudnessBoost);
             SetLiveMicGain(cfg.Settings.MicGain);
+            RefreshLiveMicAudio();
             if (previous.Settings.AutoReconnect && !cfg.Settings.AutoReconnect)
                 _ = Task.Run(StopRetriesAfterAutoReconnectOffAsync);   // outside the gate: a dial may need it
 
@@ -1138,7 +1177,13 @@ public sealed class NodeRuntime : IAsyncDisposable
 
         // On the shared call socket, so the far node sees the address the registry recorded.
         var link = new NodeLink(
-            Config.Settings with { MicGain = LiveMicGain, RxGain = LiveRxGain, RxAutoLevel = LiveRxAutoLevel },
+            Config.Settings with
+            {
+                MicGain = LiveMicGain,
+                MicNoiseReduction = LiveMicNoiseReduction,
+                RxGain = LiveRxGain,
+                RxAutoLevel = LiveRxAutoLevel
+            },
             info, _audioFactory(), _audioOptions, _configureSession, Transmit, EnsureEndpoint());
         link.Ptt.ListenOnlyReason = $"Node {c.Node} is listen-only. Choose it as the transmit node to talk on it.";
         link.Audio.Muted = c.Muted;

@@ -14,14 +14,15 @@ Rules:
 
 ## Pending
 
-1.37 (code 40), pending Google Play upload (2026-11-24; covers 1.35–1.37).
+1.38 (code 41), pending Google Play upload (2026-12-02; covers 1.35–1.38).
 
 ```
 <en-US>
-Cast station status and live audio to Chromecast TVs/speakers on Wi-Fi (out of the box or custom TV dashboard).
-Header, title, Settings, notifications, and Android Auto show your node callsign and description automatically.
-Linked nodes sort recent RX/TX to the top with a Sort: Recent/Fixed toggle (plus Android Auto Active Links).
-Fixed Android background-resume layout/text glitches and centered phone Transmit here buttons.
+Added transmit noise reduction (Off, Standard, Strong with impulse blanker & voice focus, auto-Strong in car).
+Cast station status & live audio to Chromecast TVs/speakers on Wi-Fi.
+Header, title, Settings, notifications & Android Auto show your node callsign and description.
+Linked nodes sort recent RX/TX first with a Sort: Recent/Fixed toggle.
+Fixed Android background-resume layout glitches and centered phone Transmit here buttons.
 </en-US>
 ```
 

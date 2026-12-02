@@ -40,6 +40,12 @@ public sealed record NodeAudioEngineOptions
     /// </summary>
     public bool MicProcessing { get; init; }
 
+    /// <summary>
+    /// Transmit microphone noise reduction mode (<see cref="MicNoiseReductionMode.Off"/> by default here;
+    /// <see cref="NodeLink"/> passes the user's effective setting).
+    /// </summary>
+    public MicNoiseReductionMode MicNoiseReduction { get; init; } = MicNoiseReductionMode.Off;
+
     /// <summary>Software gain applied to received audio before playback (1.0 = unity).</summary>
     public float RxGain { get; init; } = 1.0f;
 
@@ -58,7 +64,7 @@ public sealed class NodeAudioEngine : IAsyncDisposable
     private readonly IAudioDeviceService _device;
     private readonly NodeAudioEngineOptions _options;
     private readonly PcmFramer _framer = new();
-    private readonly MicProcessor? _micProcessor;
+    private readonly MicProcessor _micProcessor;
     private readonly RxAudioProcessor _rxProcessor;
     private readonly AudioLevelMeter _inputMeter = new();
     private readonly AudioLevelMeter _outputMeter = new();
@@ -66,6 +72,8 @@ public sealed class NodeAudioEngine : IAsyncDisposable
     private readonly short[] _decodeScratch = new short[AudioFormat.SamplesPerFrame];
     private readonly Lock _decodeLock = new();
     private float _micGain;
+    private bool _micProcessing;
+    private int _micNoiseReduction;
 
     // Start and Stop exclude each other. A call that is hung up straight after it is accepted starts its audio
     // (on a worker thread) and is disposed at almost the same moment; without this the two interleaved, which
@@ -86,7 +94,15 @@ public sealed class NodeAudioEngine : IAsyncDisposable
         _device = device ?? throw new ArgumentNullException(nameof(device));
         _options = options ?? new NodeAudioEngineOptions();
         _micGain = SanitizeMicGain(_options.MicGain);
-        if (_options.MicProcessing) _micProcessor = new MicProcessor();
+        _micProcessing = _options.MicProcessing;
+        var nrMode = MicNoiseReductionPolicy.Sanitize(_options.MicNoiseReduction);
+        _micNoiseReduction = (int)nrMode;
+        _micProcessor = new MicProcessor(new MicProcessorOptions
+        {
+            HighPass = _options.MicProcessing,
+            AutoGain = _options.MicProcessing,
+            NoiseReduction = nrMode
+        });
         _rxProcessor = new RxAudioProcessor
         {
             Gain = _options.RxGain,
@@ -116,6 +132,30 @@ public sealed class NodeAudioEngine : IAsyncDisposable
     {
         get => Volatile.Read(ref _micGain);
         set => Volatile.Write(ref _micGain, SanitizeMicGain(value));
+    }
+
+    /// <summary>Whether transmit voice clean-up (high-pass + auto-gain) is enabled (can be updated live while capturing).</summary>
+    public bool MicProcessing
+    {
+        get => Volatile.Read(ref _micProcessing);
+        set
+        {
+            Volatile.Write(ref _micProcessing, value);
+            _micProcessor.HighPass = value;
+            _micProcessor.AutoGain = value;
+        }
+    }
+
+    /// <summary>Active transmit microphone noise reduction mode (can be updated live while capturing).</summary>
+    public MicNoiseReductionMode MicNoiseReduction
+    {
+        get => (MicNoiseReductionMode)Volatile.Read(ref _micNoiseReduction);
+        set
+        {
+            var clean = MicNoiseReductionPolicy.Sanitize(value);
+            Volatile.Write(ref _micNoiseReduction, (int)clean);
+            _micProcessor.NoiseReduction = clean;
+        }
     }
 
     /// <summary>Manual receive gain multiplier (can be updated live while playing).</summary>
@@ -193,7 +233,7 @@ public sealed class NodeAudioEngine : IAsyncDisposable
             _cts = cts;
 
             _framer.Reset();
-            _micProcessor?.Reset();
+            _micProcessor.Reset();
             _rxProcessor.Reset();
             JitterBuffer.Reset();
             _inputMeter.Reset();
@@ -299,6 +339,7 @@ public sealed class NodeAudioEngine : IAsyncDisposable
             try
             {
                 _framer.Reset();
+                _micProcessor.Reset();
                 _device.StartCapture(OnCaptureBlock);
                 _micOpen = true;
             }
@@ -340,7 +381,8 @@ public sealed class NodeAudioEngine : IAsyncDisposable
                 scaled[i] = (short)Math.Clamp(frame[i] * gain, short.MinValue, short.MaxValue);
         }
 
-        _micProcessor?.Process(scaled);
+        if (MicProcessing || MicNoiseReduction != MicNoiseReductionMode.Off)
+            _micProcessor.Process(scaled);
 
         InputLevelChanged?.Invoke(_inputMeter.Process(scaled));
 

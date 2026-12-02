@@ -73,6 +73,11 @@ namespace NodeX.UI.Android
                 AppServices.Runtime.LiveRxGain,
                 AppServices.Runtime.LiveRxLoudnessBoost);
 
+            AppServices.Runtime.MicNoiseReductionChanged += AndroidAudioDeviceService.SetMicNoiseReduction;
+            CarSession.Changed += () => AppServices.Runtime.SetInCar(CarSession.Active);
+            AppServices.Runtime.SetInCar(CarSession.Active);
+            AndroidAudioDeviceService.SetMicNoiseReduction(AppServices.Runtime.LiveMicNoiseReduction);
+
 #if !PLAY_STORE
             AndroidAppUpdater.Configure(this);
 #endif

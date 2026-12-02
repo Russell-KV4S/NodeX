@@ -1,5 +1,15 @@
 # Change log
 
+## 2026-12-02: 1.38 / code 41
+
+- **Transmit noise reduction & car voice focus (`MicNoiseReductionMode`, `SpectralVoiceDenoiser`, `MicProcessor`, `AndroidAudioDeviceService`, `SettingsView`):**
+  - Added `MicNoiseReductionMode` (`Off`, `Standard`, `Strong`) and `MicNoiseReductionPolicy` (`NodeX.Core/Audio/MicNoiseReductionMode.cs`), wired through `NodeSettings` (`MicNoiseReduction = Standard`, `AutoStrongNoiseReductionInCar = true`), `NodeSettingsValidator`, `SettingsTransfer`, `NodeAudioEngine`, `NodeLink`, `NodeRuntime.SetInCar(bool)` / `LiveMicNoiseReduction`, and **Settings → Audio** (`SettingsView.axaml`, `SettingsViewModel.cs`).
+  - **Android 16 kHz capture & native `NoiseSuppressor` (`Standard` mode):** `AndroidAudioDeviceService` now prefers 16 kHz `AudioRecord` capture (downsampled to 8 kHz via `PcmResampler`, with 8 kHz fallback) and attaches Android `NoiseSuppressor` + `AcousticEchoCanceler` only in `Standard` mode, releasing them in `Off` and `Strong` so device DSP and in-app denoising never double-process.
+  - **Pure-.NET spectral voice isolator & impulse blanker (`Strong` mode, `SpectralVoiceDenoiser`):** added a zero-allocation 8 kHz time-domain impulse/transient blanker + 256-point STFT overlap-add (50% COLA `sqrt-Hann`) IMCRA-style minima-controlled noise PSD tracker and soft-decision Ephraim-Malah MMSE-LSA voice isolator with per-frame `VoiceProbability`.
+  - **Adaptive noise-floor & voice-aware `MicProcessor`:** added voice-band low-pass filtering (`3100 Hz` Standard / `2900 Hz` Strong), sliding-minimum + 2-tap LP broadband noise-floor tracking (`Standard`), `VoiceProbability`-gated speech detection (`Strong`), a 160 ms-hold downward expander, and voice-aware AGC so cabin roar is not amplified between words.
+  - **Automatic car mode:** `Application.cs` forwards `CarSession.Changed` (`CarSession.Active`) to `NodeRuntime.SetInCar`, automatically upgrading `Standard` to `Strong` while connected to Android Auto (unless explicitly set to `Off`).
+  - **Validation:** `dotnet build NodeX.sln` succeeds with 0 warnings and 0 errors across all 7 projects (including `NodeX.UI.Android` and `NodeX.UI.iOS`); **916 Core** tests (including 16 `NoiseReductionTests`) and **69 headless UI** tests pass. Real-drive on-air Android Auto audio verification remains pending.
+
 ## 2026-11-24: 1.37 / code 40
 
 - **Android background-resume stale layout & missing text fix (`AppServices`, `App`, `MainActivity`, `MainViewModel`, `MainView`):**

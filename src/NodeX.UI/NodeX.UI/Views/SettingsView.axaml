@@ -313,6 +313,22 @@
 
                     <CheckBox Content="Clean up my voice (rumble filter, automatic level, limiter)" IsChecked="{Binding MicProcessing}" />
 
+                    <StackPanel Spacing="6">
+                        <TextBlock Classes="label" Text="Noise reduction" />
+                        <ComboBox SelectedIndex="{Binding MicNoiseReductionIndex}" HorizontalAlignment="Stretch"
+                                  AutomationProperties.Name="Noise reduction">
+                            <ComboBoxItem Content="Off" />
+                            <ComboBoxItem Content="Standard (device + adaptive noise gate)" />
+                            <ComboBoxItem Content="Strong (car / noisy cabin — voice focus)" />
+                        </ComboBox>
+                        <TextBlock Classes="hint" TextWrapping="Wrap"
+                                   Text="Standard uses your phone's built-in noise suppressor with an adaptive noise gate. Strong runs an in-app voice isolator and impulse noise blanker (bypassing the phone's suppressor so they don't stack)." />
+                        <CheckBox Content="Use Strong noise reduction automatically in the car"
+                                  IsVisible="{Binding HardwareKeysSupported}"
+                                  IsEnabled="{Binding CanAutoStrongInCar}"
+                                  IsChecked="{Binding AutoStrongNoiseReductionInCar}" />
+                    </StackPanel>
+
                     <StackPanel>
                         <TextBlock Classes="label" Text="Transmit time-out (seconds)" />
                         <TextBox AutomationProperties.Name="Transmit time-out in seconds" Text="{Binding TimeOutSecondsText}" MaxLength="3" />

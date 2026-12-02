@@ -52,7 +52,8 @@ public static partial class NodeSettingsValidator
             .Distinct()
             .ToList(),
         FavoriteLabels = CleanLabels(s),
-        PrivateNodes = CleanPrivateNodes(s)
+        PrivateNodes = CleanPrivateNodes(s),
+        MicNoiseReduction = Audio.MicNoiseReductionPolicy.Sanitize(s.MicNoiseReduction)
     };
 
     public const int MaxFavoriteLabelLength = 40;
