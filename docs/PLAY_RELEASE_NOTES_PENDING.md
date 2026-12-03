@@ -14,12 +14,12 @@ Rules:
 
 ## Pending
 
-1.38 (code 41), pending Google Play upload (2026-12-02; covers 1.35–1.38).
+1.39 (code 42), pending Google Play upload (2026-12-02; covers 1.35–1.39).
 
 ```
 <en-US>
 Added transmit noise reduction (Off, Standard, Strong with impulse blanker & voice focus, auto-Strong in car).
-Cast station status & live audio to Chromecast TVs/speakers on Wi-Fi.
+Cast station status & live audio to Chromecast TVs/speakers on Wi-Fi; Stop casting now ends cleanly.
 Header, title, Settings, notifications & Android Auto show your node callsign and description.
 Linked nodes sort recent RX/TX first with a Sort: Recent/Fixed toggle.
 Fixed Android background-resume layout glitches and centered phone Transmit here buttons.

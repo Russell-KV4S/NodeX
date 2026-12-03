@@ -1,5 +1,13 @@
 # Change log
 
+## 2026-12-02: 1.39 / code 42
+
+- **Chromecast Stop casting now ends the connection cleanly (`CastClient`, [#1](https://github.com/Russell-KV4S/NodeX/pull/1)):**
+  - `StopAsync` used to dispose the socket right after sending `STOP` and `CLOSE`. With heartbeat replies still unread, the OS closed with a TCP reset (RST), and Windows then dropped anything the receiver had not read yet, `STOP` included, so the TV could keep showing the NodeX receiver app. This also made CI on `main` fail on every 1.38 run (`CastTests.CastClient_HandshakeVolumeCustomMessageAndClose_WorkOverDuplexStream`).
+  - `StopAsync` now half-closes after the goodbye (TLS `close_notify` + `Socket.Shutdown(Send)`), blocks further writes, and keeps reading until the receiver hangs up or `GracefulCloseTimeout` (`500 ms`) passes. `Disconnected` is suppressed from the start of our own stop.
+  - The test's fake receiver now answers `STOP` with an idle status like a real one, and the test checks for a clean FIN.
+- **Validation:** CI on `main` is green again; **916 Core** and **69 headless UI** tests pass on Windows. Physical Chromecast verification remains pending.
+
 ## 2026-12-02: 1.38 / code 41
 
 - **Transmit noise reduction & car voice focus (`MicNoiseReductionMode`, `SpectralVoiceDenoiser`, `MicProcessor`, `AndroidAudioDeviceService`, `SettingsView`):**
