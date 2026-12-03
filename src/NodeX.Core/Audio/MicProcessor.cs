@@ -14,6 +14,9 @@ public sealed class MicProcessor
     private const int SubwindowFrames = 40; // 40 * 20 ms = 800 ms per noise-floor subwindow
     private const int ExpanderHoldFrames = 8; // 8 * 20 ms = 160 ms hangover
 
+    // Noise reduction may turn pauses down, but never so far that speech it misjudges is lost on air.
+    private const double MaxExpanderCutDb = 6.0;
+
     private readonly MicProcessorOptions _o;
 
     // Precomputed biquad coefficients (RBJ cookbook, direct form I)
@@ -156,6 +159,8 @@ public sealed class MicProcessor
         if (!useLpf)
             _lx1 = _lx2 = _ly1 = _ly2 = 0;
 
+        double inputRmsDb = RmsDbFs(_work.AsSpan(0, n));
+
         // 2. Spectral voice isolator + impulse blanker (Strong only)
         if (mode == MicNoiseReductionMode.Strong)
         {
@@ -169,13 +174,7 @@ public sealed class MicProcessor
         }
 
         // Compute frame RMS after filtering / denoising
-        double sumSq = 0;
-        for (int i = 0; i < n; i++)
-        {
-            double v = _work[i];
-            sumSq += v * v;
-        }
-        double rmsDb = DbFs(Math.Sqrt(sumSq / n));
+        double rmsDb = RmsDbFs(_work.AsSpan(0, n));
 
         // 3. Adaptive noise-floor tracker & downward expander
         bool isSpeech;
@@ -204,7 +203,7 @@ public sealed class MicProcessor
             else
             {
                 double deficit = Math.Max(0.0, speechGateDb - rmsDb);
-                targetExpDb = -Math.Clamp(deficit * 1.5 + 4.0, 0.0, 14.0);
+                targetExpDb = -Math.Clamp(deficit * 1.5 + 2.0, 0.0, MaxExpanderCutDb);
             }
 
             double expRate = targetExpDb > _expanderGainDb ? 0.55 : 0.15;
@@ -212,7 +211,9 @@ public sealed class MicProcessor
         }
         else // Strong
         {
-            isSpeech = rmsDb > _o.GateDbfs && _voiceProbability >= 0.40;
+            // The gate looks at the level before isolation: judging the isolated level would let
+            // heavy suppression of a quiet voice also withhold the gain that brings it back.
+            isSpeech = inputRmsDb > _o.GateDbfs && _voiceProbability >= 0.40;
             if (!isSpeech && rmsDb > -120.0)
             {
                 if (!_noiseFloorSeeded)
@@ -241,7 +242,7 @@ public sealed class MicProcessor
             else
             {
                 double factor = Math.Clamp(1.0 - (_voiceProbability / 0.40), 0.0, 1.0);
-                targetExpDb = -18.0 * factor;
+                targetExpDb = -MaxExpanderCutDb * factor;
             }
 
             double expRate = targetExpDb > _expanderGainDb ? 0.55 : 0.15;
@@ -364,6 +365,13 @@ public sealed class MicProcessor
         }
 
         _noiseFloorDb = Math.Clamp(_noiseFloorDb, -65.0, -20.0);
+    }
+
+    private static double RmsDbFs(ReadOnlySpan<float> samples)
+    {
+        double sumSq = 0;
+        foreach (float v in samples) sumSq += (double)v * v;
+        return DbFs(Math.Sqrt(sumSq / samples.Length));
     }
 
     private static double DbFs(double rms) => rms <= 1e-9 ? -200 : 20 * Math.Log10(rms / 32768.0);

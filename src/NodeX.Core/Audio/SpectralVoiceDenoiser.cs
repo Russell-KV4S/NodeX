@@ -25,6 +25,7 @@ internal sealed class SpectralVoiceDenoiser
     private const int PreSeedZeros = 96;
     private const int SubwindowHops = 40; // 40 * 16 ms = 640 ms per minima subwindow
     private const double NoiseFloorMin = 1e-6;
+    private const double VoiceBandGainFloor = 0.20; // about -14 dB: speech is reduced, never erased
 
     // Precomputed FFT tables
     private static readonly double[] SqrtHann = BuildSqrtHann();
@@ -340,7 +341,7 @@ internal sealed class SpectralVoiceDenoiser
             // Soft-decision SPP weighting attenuates noise-only bins while keeping speech bins transparent
             double pBin = _spp[k];
             bool inVoiceBand = k >= VoiceBinMin && k <= VoiceBinMax;
-            double gMin = inVoiceBand ? 0.10 : 0.04;
+            double gMin = inVoiceBand ? VoiceBandGainFloor : 0.04;
             double gMax = inVoiceBand ? 1.0 : 0.85;
             double g = Math.Clamp(gLsa * (0.15 + 0.85 * pBin), gMin, gMax);
 

@@ -1,3 +1,15 @@
+NodeX 1.40 fixes a report that **keying from Android Auto did not get your voice through** after 1.38.
+
+- **Strong noise reduction in the car is now optional and off by default.** 1.38 switched it on by itself, and it could bury a voice.
+- **Noise reduction cuts less** in both Standard and Strong. Very quiet speech is still weaker with noise reduction on than off.
+- **Support NodeX** is now at the top of Settings, with a coffee-cup button.
+
+If your car transmissions are still silent, set **Settings → Audio → Noise reduction** to **Off** and use **Send logs**. Check how you sound with the **Sent (TX)** clip in Audio Replay.
+
+Automated builds, 926 Core tests and 70 headless UI tests pass. **The car fix has not yet been confirmed on a phone, in a car or on air.**
+
+**From 1.39**
+
 NodeX 1.39 fixes **Stop casting on Chromecast**: NodeX now closes the Cast connection cleanly, so the TV reliably receives the stop request instead of sometimes leaving the NodeX screen running.
 
 Automated builds, 916 Core tests, and 69 headless UI tests pass; verification on a physical Chromecast remains pending.

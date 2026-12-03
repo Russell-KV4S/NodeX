@@ -33,6 +33,16 @@
             <Setter Property="CornerRadius" Value="12" />
             <Setter Property="Padding" Value="16" />
         </Style>
+        <!-- Tip jar: the Buy Me a Coffee yellow in every theme, including pressed and hover -->
+        <Style Selector="Button.tipJar /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#FFDD00" />
+        </Style>
+        <Style Selector="Button.tipJar:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#FFE74D" />
+        </Style>
+        <Style Selector="Button.tipJar:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#E6C700" />
+        </Style>
     </UserControl.Styles>
 
     <Grid RowDefinitions="*,Auto">
@@ -46,6 +56,38 @@
                            Text="Enter the details of the node you registered on the AllStarLink portal (allstarlink.org)." />
                 <TextBlock Classes="hint" Margin="0" Text="{Binding VersionText}" />
             </StackPanel>
+
+            <!-- SUPPORT (tip jar; shown in every edition) -->
+            <Border Classes="card">
+                <StackPanel Spacing="10">
+                    <TextBlock Classes="sectionTitle" Text="Support NodeX" />
+                    <TextBlock Classes="hint" Margin="0"
+                               Text="NodeX is free, with no ads. If it's useful to you, you can leave a tip to help with development. Tipping is optional and doesn't change anything in the app." />
+                    <Button x:Name="TipJarButton" Classes="tipJar" Click="OnTipJarClick"
+                            HorizontalAlignment="Center" HorizontalContentAlignment="Center"
+                            MinWidth="140" MinHeight="52" Padding="24,6" CornerRadius="26"
+                            ToolTip.Tip="Buy me a coffee"
+                            AutomationProperties.Name="Buy me a coffee (opens buymeacoffee.com in your browser)">
+                        <!-- Coffee-cup mark, drawn here so it stays sharp at any size -->
+                        <Viewbox Height="36">
+                            <Canvas Width="32" Height="40">
+                                <Path Stroke="#0D0C22" StrokeThickness="2" StrokeLineCap="Round"
+                                      Data="M11,2 C8,4 13,6 10,9 M19,2 C16,4 21,6 18,9" />
+                                <Path Fill="#FFFFFF" Stroke="#0D0C22" StrokeThickness="2" StrokeJoin="Round"
+                                      Data="M3,13 H29 V18 H3 Z" />
+                                <Path Fill="#FFFFFF" Stroke="#0D0C22" StrokeThickness="2" StrokeJoin="Round"
+                                      Data="M5,18 H27 L23.5,38 H8.5 Z" />
+                                <Path Fill="#FF813F" Stroke="#0D0C22" StrokeThickness="2" StrokeJoin="Round"
+                                      Data="M6.2,23 H25.8 L24.2,32 H7.8 Z" />
+                            </Canvas>
+                        </Viewbox>
+                    </Button>
+                    <TextBlock Classes="hint" Margin="0" HorizontalAlignment="Center" TextAlignment="Center"
+                               Text="Buy me a coffee · opens buymeacoffee.com/RussellThomas in your browser." />
+                    <TextBlock x:Name="TipJarError" Classes="hint" Margin="0" IsVisible="False"
+                               Foreground="{DynamicResource TxRedBrush}" />
+                </StackPanel>
+            </Border>
 
             <Border Classes="card">
                 <StackPanel Spacing="10">
@@ -323,10 +365,10 @@
                         </ComboBox>
                         <TextBlock Classes="hint" TextWrapping="Wrap"
                                    Text="Standard uses your phone's built-in noise suppressor with an adaptive noise gate. Strong runs an in-app voice isolator and impulse noise blanker (bypassing the phone's suppressor so they don't stack)." />
-                        <CheckBox Content="Use Strong noise reduction automatically in the car"
+                        <CheckBox Content="Use Strong noise reduction in the car (can weaken a quiet voice)"
                                   IsVisible="{Binding HardwareKeysSupported}"
                                   IsEnabled="{Binding CanAutoStrongInCar}"
-                                  IsChecked="{Binding AutoStrongNoiseReductionInCar}" />
+                                  IsChecked="{Binding StrongNoiseReductionInCar}" />
                     </StackPanel>
 
                     <StackPanel>
@@ -436,22 +478,6 @@
                             MinHeight="44" CornerRadius="6" />
                     <TextBlock Classes="hint" IsVisible="{Binding LogSharingSupported}"
                                Text="Opens your share sheet (e-mail, Drive, chat...). The log has your node number, callsign and IP addresses, never your password. Detailed logging takes effect when you press Save." />
-                </StackPanel>
-            </Border>
-
-            <!-- SUPPORT (tip jar; shown in every edition) -->
-            <Border Classes="card">
-                <StackPanel Spacing="10">
-                    <TextBlock Classes="sectionTitle" Text="Support NodeX" />
-                    <TextBlock Classes="hint" Margin="0"
-                               Text="NodeX is free, with no ads. If it's useful to you, you can leave a tip to help with development. Tipping is optional and doesn't change anything in the app." />
-                    <Button Content="Buy me a coffee" Click="OnTipJarClick"
-                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                            MinHeight="44" CornerRadius="6"
-                            AutomationProperties.Name="Buy me a coffee (opens buymeacoffee.com in your browser)" />
-                    <TextBlock Classes="hint" Margin="0" Text="Opens buymeacoffee.com/RussellThomas in your browser." />
-                    <TextBlock x:Name="TipJarError" Classes="hint" Margin="0" IsVisible="False"
-                               Foreground="{DynamicResource TxRedBrush}" />
                 </StackPanel>
             </Border>
 

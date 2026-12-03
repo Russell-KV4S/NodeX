@@ -75,7 +75,7 @@ public class NoiseReductionTests
     }
 
     [Fact]
-    public void Policy_ResolveEffective_RespectsOff_AndAutoUpgradesInCar()
+    public void Policy_ResolveEffective_RespectsOff_AndUsesStrongInCarOnlyWhenChosen()
     {
         Assert.Equal(MicNoiseReductionMode.Off,
             MicNoiseReductionPolicy.ResolveEffective(MicNoiseReductionMode.Off, inCar: true, autoStrongInCar: true));
@@ -304,6 +304,55 @@ public class NoiseReductionTests
         }
     }
 
+    // ----- Noise reduction must never make a transmission effectively silent -----
+
+    [Theory]
+    [InlineData(MicNoiseReductionMode.Standard)]
+    [InlineData(MicNoiseReductionMode.Strong)]
+    public void MicProcessor_VoiceAlreadyPresentWhenMicOpens_IsNeverBuried(MicNoiseReductionMode mode)
+    {
+        // With "open the microphone only while keyed", processing restarts on every over,
+        // so there may be no noise-only audio to learn from before the first word.
+        var p = new MicProcessor(new MicProcessorOptions { NoiseReduction = mode });
+        long index = 0;
+        double sumDb = 0;
+        int measured = 0;
+        for (int f = 0; f < 150; f++)
+        {
+            var voice = MakeVoicedHarmonicsFrame(ref index, -30.0);
+            var frame = new short[Frame];
+            for (int i = 0; i < Frame; i++) frame[i] = (short)Math.Round(voice[i]);
+            p.Process(frame);
+            if (f >= 100) { sumDb += RmsDb(frame); measured++; }
+        }
+
+        double outDb = sumDb / measured;
+        Assert.True(outDb > -45.0, $"{mode}: -30 dBFS input left the processor at {outDb:F1} dBFS");
+    }
+
+    [Fact]
+    public async Task NodeRuntime_InCar_KeepsStandardUnlessStrongWasChosen()
+    {
+        string path = Path.Combine(Path.GetTempPath(), "nodex-nr-car-" + Guid.NewGuid().ToString("N") + ".json");
+        try
+        {
+            // A settings file written by 1.38 carries the old always-on key; it must not switch Strong on.
+            await File.WriteAllTextAsync(path, "{\"nodeNumber\":\"55553\",\"registerOnStartup\":false,\"autoStrongNoiseReductionInCar\":true}");
+            var config = new NodeConfigService(new JsonFileSettingsStore(path), new InMemorySecretStore());
+            await using var rt = new NodeRuntime(config, () => new FakeAudioDevice());
+            await rt.StartAsync();
+            Assert.Equal("55553", rt.Config.Settings.NodeNumber);
+
+            rt.SetInCar(true);
+            Assert.Equal(MicNoiseReductionMode.Standard, rt.LiveMicNoiseReduction);
+        }
+        finally
+        {
+            foreach (string f in new[] { path, path + ".tmp" })
+                try { File.Delete(f); } catch (IOException) { }
+        }
+    }
+
     // ----- 4. Runtime, SettingsViewModel & SettingsTransfer Tests -----
 
     [Fact]
@@ -319,7 +368,7 @@ public class NoiseReductionTests
                 NodeNumber = "55553",
                 RegisterOnStartup = false,
                 MicNoiseReduction = MicNoiseReductionMode.Standard,
-                AutoStrongNoiseReductionInCar = true
+                StrongNoiseReductionInCar = true
             }, "pw");
 
             await using var rt = new NodeRuntime(config, () => new FakeAudioDevice());
@@ -344,7 +393,7 @@ public class NoiseReductionTests
                 NodeNumber = "55553",
                 RegisterOnStartup = false,
                 MicNoiseReduction = MicNoiseReductionMode.Off,
-                AutoStrongNoiseReductionInCar = true
+                StrongNoiseReductionInCar = true
             }, "pw");
             rt.SetInCar(true);
             Assert.Equal(MicNoiseReductionMode.Off, rt.LiveMicNoiseReduction);
@@ -367,14 +416,14 @@ public class NoiseReductionTests
             vm.NodeNumber = "55553";
             vm.Password = "Sup3rSecret";
             vm.MicNoiseReductionIndex = (int)MicNoiseReductionMode.Strong;
-            vm.AutoStrongNoiseReductionInCar = false;
+            vm.StrongNoiseReductionInCar = false;
             await vm.SaveCommand.ExecuteAsync(null);
             Assert.False(vm.HasError);
 
             var reloaded = new SettingsViewModel(config);
             await reloaded.LoadAsync();
             Assert.Equal((int)MicNoiseReductionMode.Strong, reloaded.MicNoiseReductionIndex);
-            Assert.False(reloaded.AutoStrongNoiseReductionInCar);
+            Assert.False(reloaded.StrongNoiseReductionInCar);
         }
         finally
         {
@@ -390,14 +439,14 @@ public class NoiseReductionTests
         {
             NodeNumber = "523802",
             MicNoiseReduction = MicNoiseReductionMode.Strong,
-            AutoStrongNoiseReductionInCar = false
+            StrongNoiseReductionInCar = false
         };
         string json = SettingsTransfer.Export(settings);
         var imported = SettingsTransfer.TryImport(json);
 
         Assert.True(imported.Success);
         Assert.Equal(MicNoiseReductionMode.Strong, imported.Settings!.MicNoiseReduction);
-        Assert.False(imported.Settings.AutoStrongNoiseReductionInCar);
+        Assert.False(imported.Settings.StrongNoiseReductionInCar);
 
         string badJson = json.Replace("\"micNoiseReduction\": 2", "\"micNoiseReduction\": 99", StringComparison.OrdinalIgnoreCase);
         var sanitized = SettingsTransfer.TryImport(badJson);

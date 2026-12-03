@@ -175,7 +175,7 @@ public sealed class NodeRuntime : IAsyncDisposable
         var effective = MicNoiseReductionPolicy.ResolveEffective(
             s.MicNoiseReduction,
             IsInCar,
-            s.AutoStrongNoiseReductionInCar);
+            s.StrongNoiseReductionInCar);
         bool changed = LiveMicNoiseReduction != effective;
         LiveMicNoiseReduction = effective;
         foreach (var link in Links)

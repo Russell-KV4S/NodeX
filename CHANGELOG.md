@@ -1,5 +1,15 @@
 # Change log
 
+## 2026-12-03: 1.40 / code 43
+
+- **Fixed silent or near-silent transmit from Android Auto (reported by the owner after 1.38):** 1.38 switched to **Strong** noise reduction automatically in the car, and Strong could bury a voice.
+  - Reproduced in code: a steady voice-like signal at -30 dBFS that is present when the microphone opens left the 1.39 processor at **-63 dBFS** in Strong mode. Saved speech clips replayed through the processor also lost far more in Strong than with noise reduction off.
+  - Strong in the car is now **opt-in** (`StrongNoiseReductionInCar`, default off). It replaces `AutoStrongNoiseReductionInCar`, so the old stored value is ignored.
+  - The pause expander cuts at most **6 dB** (was 14 dB Standard, 18 dB Strong), the Strong speech gate judges the level **before** voice isolation, and the isolator's voice-band floor is about **-14 dB** (was -20 dB).
+  - Limit: very quiet speech is still reduced more with noise reduction on than off. Not yet confirmed on the owner's phone or on air.
+- **Support NodeX** moved to the top of Settings; the button now shows a coffee-cup mark on Buy Me a Coffee yellow instead of text (drawn in XAML, accessible name and tooltip kept).
+- **Validation:** **926 Core** and **70 headless UI** tests pass. New `TransmitAudioRegressionTests` runs the whole transmit path in every mode; its quiet-voice Strong case fails on the 1.39 processing (-44 dBFS reaches the link) and passes now (-35 dBFS). Android build succeeds; Settings renders checked in Dark and Light 150%.
+
 ## 2026-12-02: 1.39 / code 42
 
 - **Chromecast Stop casting now ends the connection cleanly (`CastClient`, [#1](https://github.com/Russell-KV4S/NodeX/pull/1)):**

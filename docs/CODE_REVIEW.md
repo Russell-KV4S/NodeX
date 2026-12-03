@@ -35,4 +35,4 @@ dotnet build NodeX.sln
 dotnet build src/NodeX.UI/NodeX.UI.Android -p:PlayStore=true
 ```
 
-Current suite: 664 Core/service cases and 18 headless UI cases. Hosted CI results must be checked separately from local results.
+Current suite (2026-12-03): 926 Core/service cases and 70 headless UI cases. Hosted CI results must be checked separately from local results.

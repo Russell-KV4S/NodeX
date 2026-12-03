@@ -312,7 +312,7 @@ public partial class SettingsViewModel : ViewModelBase
     public partial int MicNoiseReductionIndex { get; set; } = (int)NodeX.Core.Audio.MicNoiseReductionMode.Standard;
 
     [ObservableProperty]
-    public partial bool AutoStrongNoiseReductionInCar { get; set; } = true;
+    public partial bool StrongNoiseReductionInCar { get; set; }
 
     /// <summary>False when noise reduction is explicitly Off (car auto-upgrade never overrides Off).</summary>
     public bool CanAutoStrongInCar => MicNoiseReductionIndex != (int)NodeX.Core.Audio.MicNoiseReductionMode.Off;
@@ -529,7 +529,7 @@ public partial class SettingsViewModel : ViewModelBase
         MicGain = s.MicGain;
         MicProcessing = s.MicProcessing;
         MicNoiseReductionIndex = (int)NodeX.Core.Audio.MicNoiseReductionPolicy.Sanitize(s.MicNoiseReduction);
-        AutoStrongNoiseReductionInCar = s.AutoStrongNoiseReductionInCar;
+        StrongNoiseReductionInCar = s.StrongNoiseReductionInCar;
         RxGain = s.RxGain;
         RxAutoLevel = s.RxAutoLevel;
         RxLoudnessBoost = s.RxLoudnessBoost;
@@ -742,7 +742,7 @@ public partial class SettingsViewModel : ViewModelBase
             MicGain = (float)MicGain,
             MicProcessing = MicProcessing,
             MicNoiseReduction = NodeX.Core.Audio.MicNoiseReductionPolicy.Sanitize((NodeX.Core.Audio.MicNoiseReductionMode)MicNoiseReductionIndex),
-            AutoStrongNoiseReductionInCar = AutoStrongNoiseReductionInCar,
+            StrongNoiseReductionInCar = StrongNoiseReductionInCar,
             RxGain = (float)RxGain,
             RxAutoLevel = RxAutoLevel,
             RxLoudnessBoost = RxLoudnessBoost,

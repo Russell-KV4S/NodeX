@@ -136,6 +136,7 @@ public class AppearanceTests
     [InlineData("Light", 1.5, 1050, 760, false)]
     [InlineData("HighContrast", 1.5, 420, 860, false)]
     [InlineData("Light", 1.5, 420, 860, true)]
+    [InlineData("Dark", 1.0, 420, 860, true)]
     [InlineData("HighContrast", 1.5, 860, 420, false)]
     [InlineData("Amoled", 1.0, 420, 860, false)]
     [InlineData("Nord", 1.0, 420, 860, false)]
