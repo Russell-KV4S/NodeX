@@ -31,6 +31,9 @@ public class CastTests
         public IPEndPoint EndPoint { get; }
         public List<CastMessage> Received { get; } = [];
 
+        /// <summary>Completes when the client ends the stream cleanly (FIN), not with a reset or our own cancel.</summary>
+        public TaskCompletionSource ClientClosedCleanly { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
         public Task<Stream> OpenClientStreamAsync(IPEndPoint ep, CancellationToken ct)
         {
             var tcp = new TcpClient();
@@ -48,7 +51,11 @@ public class CastTests
                 while (!ct.IsCancellationRequested)
                 {
                     var msg = await CastProtocol.ReadFrameAsync(stream, ct);
-                    if (msg == null) break;
+                    if (msg == null)
+                    {
+                        ClientClosedCleanly.TrySetResult();
+                        break;
+                    }
                     lock (Received) Received.Add(msg);
 
                     if (msg.Namespace == CastProtocol.NsHeartbeat && msg.PayloadUtf8?.Contains("\"PING\"") == true)
@@ -63,6 +70,14 @@ public class CastTests
                             : """{"type":"RECEIVER_STATUS","requestId":1,"status":{"volume":{"level":0.65,"muted":false},"applications":[{"appId":"ABCDEF12","sessionId":"sess-42","transportId":"web-7"}]}}""";
                         await CastProtocol.WriteFrameAsync(stream,
                             new CastMessage("receiver-0", msg.SourceId, CastProtocol.NsReceiver, CastPayloadType.String, reply), ct);
+                    }
+                    else if (msg.Namespace == CastProtocol.NsReceiver && msg.PayloadUtf8?.Contains("\"STOP\"") == true)
+                    {
+                        // A real receiver answers STOP with an idle status, so the sender usually has unread data
+                        // queued at the moment it hangs up.
+                        await CastProtocol.WriteFrameAsync(stream,
+                            new CastMessage("receiver-0", "*", CastProtocol.NsReceiver, CastPayloadType.String,
+                                """{"type":"RECEIVER_STATUS","status":{"volume":{"level":0.40,"muted":false},"applications":[]}}"""), ct);
                     }
                     else if (msg.Namespace == CastProtocol.NsReceiver && msg.PayloadUtf8?.Contains("\"SET_VOLUME\"") == true)
                     {
@@ -227,6 +242,11 @@ public class CastTests
         await pingReceived.Task.WaitAsync(TimeSpan.FromSeconds(3));
         await client.StopAsync();
         await stopReceived.Task.WaitAsync(TimeSpan.FromSeconds(3));
+
+        // StopAsync must end the connection with a clean half-close, never a reset: closing a socket that still has
+        // unread heartbeats queued makes the OS send RST, and Windows then drops whatever the receiver has not read
+        // yet, STOP included (this is what made CI fail on the 2-vCPU Windows runner).
+        await server.ClientClosedCleanly.Task.WaitAsync(TimeSpan.FromSeconds(3));
 
         lock (server.Received)
         {

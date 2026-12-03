@@ -26,9 +26,13 @@ public sealed class CastClient : IAsyncDisposable
     private long _lastRxTicks;
     private bool _disposed;
     private int _disconnectRaised;
+    private volatile bool _sendClosed;
 
     internal TimeSpan HeartbeatInterval { get; set; } = TimeSpan.FromSeconds(5);
     internal TimeSpan HeartbeatTimeout { get; set; } = TimeSpan.FromSeconds(16);
+
+    /// <summary>How long <see cref="StopAsync"/> waits for the receiver to hang up after our half-close.</summary>
+    internal TimeSpan GracefulCloseTimeout { get; set; } = TimeSpan.FromMilliseconds(500);
 
     public CastClient(Func<IPEndPoint, CancellationToken, Task<Stream>>? streamFactory = null)
     {
@@ -69,6 +73,7 @@ public sealed class CastClient : IAsyncDisposable
             TransportId = null;
             Volatile.Write(ref _lastRxTicks, Environment.TickCount64);
             Volatile.Write(ref _disconnectRaised, 0);
+            _sendClosed = false;
         }
 
         _readTask = Task.Run(() => ReadLoopAsync(stream, sessionCts.Token));
@@ -133,6 +138,8 @@ public sealed class CastClient : IAsyncDisposable
         string? transportId = TransportId;
         if (_stream != null)
         {
+            // Our own stop: the receiver's idle status or hang-up that follows must not raise Disconnected.
+            Volatile.Write(ref _disconnectRaised, 1);
             try
             {
                 if (!string.IsNullOrEmpty(sessionId))
@@ -144,6 +151,8 @@ public sealed class CastClient : IAsyncDisposable
                 if (!string.IsNullOrEmpty(transportId))
                     await SendJsonAsync(CastProtocol.NsConnection, transportId, """{"type":"CLOSE"}""", cancellationToken).ConfigureAwait(false);
                 await SendJsonAsync(CastProtocol.NsConnection, CastProtocol.DefaultReceiverId, """{"type":"CLOSE"}""", cancellationToken).ConfigureAwait(false);
+
+                await HalfCloseAndDrainAsync(cancellationToken).ConfigureAwait(false);
             }
             catch
             {
@@ -152,6 +161,53 @@ public sealed class CastClient : IAsyncDisposable
         }
 
         await CloseTransportAsync().ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Ends our sending side and keeps reading until the receiver hangs up (or <see cref="GracefulCloseTimeout"/>
+    /// passes), so the socket closes with FIN rather than RST. Disposing a socket that still holds unread data (the
+    /// receiver's status reply to STOP, or a heartbeat) makes the OS send RST, and on Windows the receiver then
+    /// discards whatever it has not read yet, which can include STOP itself, leaving the app running on the TV.
+    /// </summary>
+    private async Task HalfCloseAndDrainAsync(CancellationToken cancellationToken)
+    {
+        Stream? stream;
+        Task? readTask;
+        lock (_stateLock)
+        {
+            stream = _stream;
+            readTask = _readTask;
+        }
+        if (stream == null) return;
+
+        await _writeLock.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            if (_stream != stream) return;
+            _sendClosed = true;
+            switch (stream)
+            {
+                case CastTlsStream tls:
+                    await tls.ShutdownAsync().ConfigureAwait(false); // TLS close_notify
+                    tls.Socket.Shutdown(SocketShutdown.Send);
+                    break;
+                case SslStream ssl:
+                    await ssl.ShutdownAsync().ConfigureAwait(false);
+                    break;
+                case NetworkStream ns:
+                    ns.Socket.Shutdown(SocketShutdown.Send);
+                    break;
+                default:
+                    return; // Unknown transport: nothing to half-close, close as before.
+            }
+        }
+        finally
+        {
+            _writeLock.Release();
+        }
+
+        if (readTask != null)
+            await Task.WhenAny(readTask, Task.Delay(GracefulCloseTimeout, cancellationToken)).ConfigureAwait(false);
     }
 
     public async ValueTask DisposeAsync()
@@ -170,7 +226,7 @@ public sealed class CastClient : IAsyncDisposable
         await _writeLock.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            if (_stream == null || _stream != stream) throw new InvalidOperationException("Cast transport is closed.");
+            if (_stream == null || _stream != stream || _sendClosed) throw new InvalidOperationException("Cast transport is closed.");
             await CastProtocol.WriteFrameAsync(stream, msg, cancellationToken).ConfigureAwait(false);
         }
         finally
@@ -368,7 +424,7 @@ public sealed class CastClient : IAsyncDisposable
 
             // Chromecast devices present a LAN device-specific self-signed/device-CA certificate whose SAN holds a
             // hardware UUID rather than the LAN IP, so standard hostname verification does not apply over LAN IP.
-            var ssl = new SslStream(tcp.GetStream(), leaveInnerStreamOpen: false, (_, _, _, _) => true);
+            var ssl = new CastTlsStream(tcp.GetStream());
             await ssl.AuthenticateAsClientAsync(new SslClientAuthenticationOptions
             {
                 TargetHost = endpoint.Address.ToString()
@@ -380,5 +436,12 @@ public sealed class CastClient : IAsyncDisposable
             tcp.Dispose();
             throw;
         }
+    }
+
+    /// <summary>TLS stream that keeps its socket reachable so <see cref="StopAsync"/> can half-close it.</summary>
+    private sealed class CastTlsStream(NetworkStream inner)
+        : SslStream(inner, leaveInnerStreamOpen: false, (_, _, _, _) => true)
+    {
+        public Socket Socket { get; } = inner.Socket;
     }
 }
