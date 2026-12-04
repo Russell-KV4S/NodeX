@@ -354,6 +354,8 @@
                     </StackPanel>
 
                     <CheckBox Content="Clean up my voice (rumble filter, automatic level, limiter)" IsChecked="{Binding MicProcessing}" />
+                    <CheckBox Content="Auto-level my voice (the TX Auto button)" Margin="28,-8,0,0"
+                              IsEnabled="{Binding MicProcessing}" IsChecked="{Binding TxAutoLevel}" />
 
                     <StackPanel Spacing="6">
                         <TextBlock Classes="label" Text="Noise reduction" />

@@ -89,6 +89,12 @@ public sealed record NodeSettings
     public bool MicProcessing { get; init; } = true;
 
     /// <summary>
+    /// Automatic transmit level (the <b>Auto</b> button beside the TX slider). Applies only while
+    /// <see cref="MicProcessing"/> is on; turning it off keeps the high-pass filter and soft limiter.
+    /// </summary>
+    public bool TxAutoLevel { get; init; } = true;
+
+    /// <summary>
     /// Transmit microphone noise reduction mode (<see cref="Audio.MicNoiseReductionMode.Off"/>,
     /// <see cref="Audio.MicNoiseReductionMode.Standard"/>, or <see cref="Audio.MicNoiseReductionMode.Strong"/>).
     /// </summary>

@@ -308,6 +308,9 @@ public partial class SettingsViewModel : ViewModelBase
     public partial bool MicProcessing { get; set; } = true;
 
     [ObservableProperty]
+    public partial bool TxAutoLevel { get; set; } = true;
+
+    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanAutoStrongInCar))]
     public partial int MicNoiseReductionIndex { get; set; } = (int)NodeX.Core.Audio.MicNoiseReductionMode.Standard;
 
@@ -528,6 +531,7 @@ public partial class SettingsViewModel : ViewModelBase
         TimeOutSecondsText = s.TimeOutTimerSeconds.ToString(CultureInfo.InvariantCulture);
         MicGain = s.MicGain;
         MicProcessing = s.MicProcessing;
+        TxAutoLevel = s.TxAutoLevel;
         MicNoiseReductionIndex = (int)NodeX.Core.Audio.MicNoiseReductionPolicy.Sanitize(s.MicNoiseReduction);
         StrongNoiseReductionInCar = s.StrongNoiseReductionInCar;
         RxGain = s.RxGain;
@@ -741,6 +745,7 @@ public partial class SettingsViewModel : ViewModelBase
             AutoReconnect = AutoReconnect,
             MicGain = (float)MicGain,
             MicProcessing = MicProcessing,
+            TxAutoLevel = TxAutoLevel,
             MicNoiseReduction = NodeX.Core.Audio.MicNoiseReductionPolicy.Sanitize((NodeX.Core.Audio.MicNoiseReductionMode)MicNoiseReductionIndex),
             StrongNoiseReductionInCar = StrongNoiseReductionInCar,
             RxGain = (float)RxGain,

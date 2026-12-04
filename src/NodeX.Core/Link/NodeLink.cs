@@ -57,6 +57,7 @@ public sealed class NodeLink : IAsyncDisposable
         {
             MicGain = settings.MicGain,
             MicProcessing = settings.MicProcessing,
+            TxAutoLevel = settings.TxAutoLevel,
             MicNoiseReduction = settings.MicNoiseReduction,
             RxGain = settings.RxGain,
             RxAutoLevel = settings.RxAutoLevel

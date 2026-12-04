@@ -1,5 +1,11 @@
 # Change log
 
+## 2026-12-04: 1.42 / code 45
+
+- **TX Auto button** beside the TX slider turns automatic transmit level on and off (new `TxAutoLevel` setting, default on, so sound is unchanged). The rumble filter and limiter stay on. With **Clean up my voice** off the button shows off, and pressing it turns both on. Also a checkbox in Settings; applies live and survives car connect/disconnect.
+- **Validation:** **932 Core** and **71 headless UI** tests pass; solution builds with 0 warnings; phone, landscape and high-contrast layouts checked in headless renders. Not tried on a phone or on air.
+- Owner (2026-12-04) believes the silent Android Auto transmit reports were the listening device not playing audio (PROJECT_SPEC.md §4.4).
+
 ## 2026-12-03: 1.41 / code 44
 
 - **Android Auto transmit still reported silent on 1.40; cause not yet established.**

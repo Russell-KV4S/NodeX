@@ -446,6 +446,40 @@ public class NodeAudioEngineTests
     }
 
     [Fact]
+    public async Task TxAutoLevelOff_SendsAQuietVoiceAtItsOwnLevel_AndCanBeTurnedBackOnLive()
+    {
+        var ch = new FakeChannel { IsTransmitting = true };
+        var dev = new FakeDevice();
+        await using var engine = new NodeAudioEngine(ch, dev,
+            new NodeAudioEngineOptions { MicProcessing = true, TxAutoLevel = false });
+        engine.Start();
+
+        double amp = 32768.0 * Math.Pow(10, -40.0 / 20) * Math.Sqrt(2);
+        async Task<double> SentLevelAfterFourSeconds()
+        {
+            for (int f = 0; f < 200; f++)
+            {
+                var s = new short[160];
+                for (int i = 0; i < 160; i++) s[i] = (short)Math.Round(amp * Math.Sin(2 * Math.PI * 1000 * (f * 160 + i) / 8000.0));
+                dev.Capture!(s);
+            }
+            await Task.Delay(300);
+            int count;
+            do { lock (ch.Sent) count = ch.Sent.Count; await Task.Delay(100); }
+            while (count != ch.Sent.Count);
+            byte[] last;
+            lock (ch.Sent) last = ch.Sent[^1];
+            double rms = Math.Sqrt(G711Ulaw.Decode(last).Select(x => (double)x * x).Average());
+            return 20 * Math.Log10(rms / 32768.0);
+        }
+
+        Assert.InRange(await SentLevelAfterFourSeconds(), -42, -38);   // left alone
+
+        engine.TxAutoLevel = true;
+        Assert.InRange(await SentLevelAfterFourSeconds(), -25, -17);   // lifted again
+    }
+
+    [Fact]
     public async Task OpenMicOnlyWhileKeyed_OpensOnKey_AndClosesAfterHoldOff()
     {
         var ch = new FakeChannel();

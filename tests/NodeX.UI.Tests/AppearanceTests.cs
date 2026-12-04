@@ -331,6 +331,15 @@ public class AppearanceTests
             Assert.Contains("active", autoBtn.Classes);
             Assert.Contains(pttCard, gainsGrid.GetVisualAncestors());
 
+            var txAutoBtn = view.FindControl<Button>("TxAutoLevelButton")!;
+            Assert.True(txAutoBtn.IsEffectivelyVisible);
+            Assert.Contains("active", txAutoBtn.Classes);
+            var txAutoOrigin = txAutoBtn.TranslatePoint(default, window)!.Value;
+            var txSliderOrigin = txSlider.TranslatePoint(default, window)!.Value;
+            Assert.True(txSliderOrigin.X + txSlider.Bounds.Width <= txAutoOrigin.X + 1, "TX Auto overlaps the TX slider");
+            Assert.True(txAutoOrigin.X + txAutoBtn.Bounds.Width <= width + 1, "TX Auto runs off the screen");
+            Assert.True(txSlider.Bounds.Width >= 60, $"TX slider too narrow: {txSlider.Bounds.Width:F1}");
+
             var metersOrigin = metersGrid.TranslatePoint(default, window)!.Value;
             var gainsOrigin = gainsGrid.TranslatePoint(default, window)!.Value;
             var pttOrigin = pttButton.TranslatePoint(default, window)!.Value;
