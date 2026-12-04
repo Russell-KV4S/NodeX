@@ -1,5 +1,14 @@
 # Change log
 
+## 2026-12-03: 1.41 / code 44
+
+- **Android Auto transmit still reported silent on 1.40; cause not yet established.**
+  - In a car, noise reduction is now **off** unless **Use Strong noise reduction in the car** is ticked, which restores the 1.37 transmit processing and attaches no device noise suppressor or echo canceller.
+  - Android microphone capture is **8 kHz first** again, as up to 1.37; 16 kHz is only a fallback.
+  - Every transmission is measured and written to the log (`[tx]`), with the microphone Android chose and whether the system is silencing it (`[audio] capture route`).
+  - If the microphone delivers only digital silence for 2.5 s while keyed, NodeX says so on the phone, and beeps with a notice on the car screen.
+- **Validation:** **930 Core** and **70 headless UI** tests pass; Android build succeeds. Not tried on a phone, in a car or on air.
+
 ## 2026-12-03: 1.40 / code 43
 
 - **Fixed silent or near-silent transmit from Android Auto (reported by the owner after 1.38):** 1.38 switched to **Strong** noise reduction automatically in the car, and Strong could bury a voice.

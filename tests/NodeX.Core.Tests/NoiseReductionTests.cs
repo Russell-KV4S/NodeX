@@ -78,13 +78,15 @@ public class NoiseReductionTests
     public void Policy_ResolveEffective_RespectsOff_AndUsesStrongInCarOnlyWhenChosen()
     {
         Assert.Equal(MicNoiseReductionMode.Off,
-            MicNoiseReductionPolicy.ResolveEffective(MicNoiseReductionMode.Off, inCar: true, autoStrongInCar: true));
+            MicNoiseReductionPolicy.ResolveEffective(MicNoiseReductionMode.Off, inCar: true, strongInCar: true));
         Assert.Equal(MicNoiseReductionMode.Strong,
-            MicNoiseReductionPolicy.ResolveEffective(MicNoiseReductionMode.Standard, inCar: true, autoStrongInCar: true));
+            MicNoiseReductionPolicy.ResolveEffective(MicNoiseReductionMode.Standard, inCar: true, strongInCar: true));
+        Assert.Equal(MicNoiseReductionMode.Off,
+            MicNoiseReductionPolicy.ResolveEffective(MicNoiseReductionMode.Standard, inCar: true, strongInCar: false));
+        Assert.Equal(MicNoiseReductionMode.Off,
+            MicNoiseReductionPolicy.ResolveEffective(MicNoiseReductionMode.Strong, inCar: true, strongInCar: false));
         Assert.Equal(MicNoiseReductionMode.Standard,
-            MicNoiseReductionPolicy.ResolveEffective(MicNoiseReductionMode.Standard, inCar: true, autoStrongInCar: false));
-        Assert.Equal(MicNoiseReductionMode.Standard,
-            MicNoiseReductionPolicy.ResolveEffective(MicNoiseReductionMode.Standard, inCar: false, autoStrongInCar: true));
+            MicNoiseReductionPolicy.ResolveEffective(MicNoiseReductionMode.Standard, inCar: false, strongInCar: true));
     }
 
     [Fact]
@@ -331,7 +333,7 @@ public class NoiseReductionTests
     }
 
     [Fact]
-    public async Task NodeRuntime_InCar_KeepsStandardUnlessStrongWasChosen()
+    public async Task NodeRuntime_InCar_UsesNoNoiseReductionUnlessStrongWasChosen()
     {
         string path = Path.Combine(Path.GetTempPath(), "nodex-nr-car-" + Guid.NewGuid().ToString("N") + ".json");
         try
@@ -344,7 +346,7 @@ public class NoiseReductionTests
             Assert.Equal("55553", rt.Config.Settings.NodeNumber);
 
             rt.SetInCar(true);
-            Assert.Equal(MicNoiseReductionMode.Standard, rt.LiveMicNoiseReduction);
+            Assert.Equal(MicNoiseReductionMode.Off, rt.LiveMicNoiseReduction);
         }
         finally
         {

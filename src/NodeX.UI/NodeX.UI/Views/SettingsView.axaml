@@ -364,7 +364,7 @@
                             <ComboBoxItem Content="Strong (car / noisy cabin — voice focus)" />
                         </ComboBox>
                         <TextBlock Classes="hint" TextWrapping="Wrap"
-                                   Text="Standard uses your phone's built-in noise suppressor with an adaptive noise gate. Strong runs an in-app voice isolator and impulse noise blanker (bypassing the phone's suppressor so they don't stack)." />
+                                   Text="Standard uses your phone's built-in noise suppressor with an adaptive noise gate. Strong runs an in-app voice isolator and impulse noise blanker (bypassing the phone's suppressor so they don't stack). In Android Auto, noise reduction is off unless you tick the box below." />
                         <CheckBox Content="Use Strong noise reduction in the car (can weaken a quiet voice)"
                                   IsVisible="{Binding HardwareKeysSupported}"
                                   IsEnabled="{Binding CanAutoStrongInCar}"

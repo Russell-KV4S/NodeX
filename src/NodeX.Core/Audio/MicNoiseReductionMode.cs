@@ -30,15 +30,18 @@ public static class MicNoiseReductionPolicy
     /// <summary>
     /// Computes the active mode given the user's configured mode and whether the device is currently in a car.
     /// An explicit <see cref="MicNoiseReductionMode.Off"/> is never overridden.
+    /// In a car noise reduction is <see cref="MicNoiseReductionMode.Off"/> unless the user chose Strong for the car:
+    /// that is the 1.37 transmit path (no device effects, high-pass and automatic gain only), the last version
+    /// before the "keys from Android Auto but nobody hears me" reports.
     /// </summary>
     public static MicNoiseReductionMode ResolveEffective(
         MicNoiseReductionMode configured,
         bool inCar,
-        bool autoStrongInCar)
+        bool strongInCar)
     {
         var clean = Sanitize(configured);
         if (clean == MicNoiseReductionMode.Off) return MicNoiseReductionMode.Off;
-        if (inCar && autoStrongInCar) return MicNoiseReductionMode.Strong;
+        if (inCar) return strongInCar ? MicNoiseReductionMode.Strong : MicNoiseReductionMode.Off;
         return clean;
     }
 

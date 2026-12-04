@@ -66,6 +66,8 @@ public sealed class NodeLink : IAsyncDisposable
         Session.NodeMessageReceived += OnNodeMessageReceived;
         Session.ErrorOccurred += m => Error?.Invoke(m);
         Audio.ErrorOccurred += m => Error?.Invoke($"Audio: {m}");
+        Audio.MicrophoneSilent += () => Error?.Invoke(
+            "Audio: the microphone is delivering silence, so nobody can hear you. The phone is not giving NodeX the microphone.");
     }
 
     public NodeInfo Target { get; }

@@ -1,3 +1,15 @@
+NodeX 1.41 is a **diagnostic release** for reports that keying from Android Auto still did not get audio through on 1.40. **The cause has not been established.**
+
+- **In Android Auto, noise reduction is now off** unless you tick **Use Strong noise reduction in the car**. The microphone also records at 8 kHz again, as up to 1.37.
+- **Every transmission is written to the log**: what the microphone delivered, what was sent, and whether Android was silencing the microphone.
+- **Silent microphone warning:** if the microphone gives pure silence for 2.5 seconds while keyed, NodeX says so, and beeps in the car.
+
+After a transmission nobody heard, use **Send logs**. The key and unkey beeps come from your phone and do not show that anything reached the node.
+
+Automated builds, 930 Core tests and 70 headless UI tests pass. **Not yet tried on a phone, in a car or on air.**
+
+**From 1.40**
+
 NodeX 1.40 fixes a report that **keying from Android Auto did not get your voice through** after 1.38.
 
 - **Strong noise reduction in the car is now optional and off by default.** 1.38 switched it on by itself, and it could bury a voice.

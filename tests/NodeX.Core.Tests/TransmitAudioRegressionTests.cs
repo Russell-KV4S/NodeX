@@ -102,11 +102,81 @@ public class TransmitAudioRegressionTests
     }
 
     [Fact]
-    public void DefaultSettings_DoNotSwitchToStrongInTheCar()
+    public void DefaultSettings_UseNoNoiseReductionInTheCar()
     {
         var s = new NodeSettings();
         Assert.False(s.StrongNoiseReductionInCar);
-        Assert.Equal(MicNoiseReductionMode.Standard,
-            MicNoiseReductionPolicy.ResolveEffective(s.MicNoiseReduction, inCar: true, s.StrongNoiseReductionInCar));
+        var inCar = MicNoiseReductionPolicy.ResolveEffective(s.MicNoiseReduction, inCar: true, s.StrongNoiseReductionInCar);
+        Assert.Equal(MicNoiseReductionMode.Off, inCar);                       // the 1.37 car transmit path
+        Assert.False(MicNoiseReductionPolicy.ShouldUseDeviceNoiseSuppressor(inCar));   // and no device effects
+    }
+
+    [Fact]
+    public async Task EveryTransmission_ReportsWhatTheMicrophoneDelivered()
+    {
+        var (channel, mic, engine) = Keyed(TimeSpan.FromSeconds(30));
+        await using var _ = engine;
+        TransmitOverReport? report = null;
+        engine.TransmitOverEnded += r => report = r;
+
+        channel.IsTransmitting = true;
+        var frame = new short[160];
+        for (int i = 0; i < 160; i++) frame[i] = (short)(i % 8 < 4 ? 3277 : -3277);   // -20 dBFS square wave
+        for (int f = 0; f < 10; f++) mic.Capture!(frame);
+        channel.IsTransmitting = false;
+
+        Assert.NotNull(report);
+        Assert.Equal(10, report.Frames);
+        Assert.InRange(report.MicPeakDbfs, -20.5, -19.5);
+        Assert.InRange(report.MicRmsDbfs, -20.5, -19.5);
+        Assert.True(report.SentRmsDbfs > -35, $"sent {report.SentRmsDbfs:F1} dBFS");
+    }
+
+    [Theory]
+    [InlineData(true)]    // the system feeds zeros
+    [InlineData(false)]   // the microphone delivers nothing at all
+    public async Task ASilentMicrophone_IsAnnouncedWhileStillKeyed(bool feedsZeros)
+    {
+        var (channel, mic, engine) = Keyed(TimeSpan.FromMilliseconds(150));
+        await using var _ = engine;
+        var warned = new TaskCompletionSource();
+        engine.MicrophoneSilent += () => warned.TrySetResult();
+
+        channel.IsTransmitting = true;
+        if (feedsZeros) for (int f = 0; f < 5; f++) mic.Capture!(new short[160]);
+
+        await warned.Task.WaitAsync(TimeSpan.FromSeconds(15));
+        Assert.True(channel.IsTransmitting);
+    }
+
+    [Fact]
+    public async Task AWorkingMicrophone_IsNotAnnouncedAsSilent()
+    {
+        var (channel, mic, engine) = Keyed(TimeSpan.FromMilliseconds(150));
+        await using var _ = engine;
+        int warnings = 0;
+        engine.MicrophoneSilent += () => Interlocked.Increment(ref warnings);
+
+        channel.IsTransmitting = true;
+        var quiet = new short[160];
+        quiet[0] = 40;                       // very weak, but not nothing
+        mic.Capture!(quiet);
+        await Task.Delay(600);
+
+        Assert.Equal(0, warnings);
+    }
+
+    private static (KeyedChannel, Mic, NodeAudioEngine) Keyed(TimeSpan silentAfter)
+    {
+        var channel = new KeyedChannel();
+        var mic = new Mic();
+        var engine = new NodeAudioEngine(channel, mic, new NodeAudioEngineOptions
+        {
+            OpenMicOnlyWhileKeyed = true,
+            MicProcessing = true,
+            SilentMicWarningAfter = silentAfter
+        });
+        engine.Start();
+        return (channel, mic, engine);
     }
 }

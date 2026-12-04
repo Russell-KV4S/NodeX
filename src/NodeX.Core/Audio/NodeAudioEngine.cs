@@ -28,6 +28,9 @@ public sealed record NodeAudioEngineOptions
     /// <summary>How long the microphone stays open after PTT releases (covers quick re-keys).</summary>
     public TimeSpan MicHoldOff { get; init; } = TimeSpan.FromSeconds(3);
 
+    /// <summary>How long a transmission may carry nothing but digital silence before <see cref="NodeAudioEngine.MicrophoneSilent"/> is raised.</summary>
+    public TimeSpan SilentMicWarningAfter { get; init; } = TimeSpan.FromSeconds(2.5);
+
     /// <summary>Device output backlog above which new frames are dropped to bound latency.</summary>
     public TimeSpan MaxDeviceBacklog { get; init; } = TimeSpan.FromMilliseconds(200);
 
@@ -67,6 +70,7 @@ public sealed class NodeAudioEngine : IAsyncDisposable
     private readonly MicProcessor _micProcessor;
     private readonly RxAudioProcessor _rxProcessor;
     private readonly AudioLevelMeter _inputMeter = new();
+    private readonly TransmitMonitor _txMonitor = new();
     private readonly AudioLevelMeter _outputMeter = new();
     private readonly Channel<byte[]> _sendQueue;
     private readonly short[] _decodeScratch = new short[AudioFormat.SamplesPerFrame];
@@ -221,6 +225,12 @@ public sealed class NodeAudioEngine : IAsyncDisposable
     /// <summary>Raised on the capture thread for each 20 ms transmitted frame after gain/processing.</summary>
     public event Action<ReadOnlyMemory<short>>? TxFrameCaptured;
 
+    /// <summary>Raised when a transmission ends, with what the microphone delivered and what was sent.</summary>
+    public event Action<TransmitOverReport>? TransmitOverEnded;
+
+    /// <summary>Raised once, while still keyed, when the microphone is delivering nothing: nobody can hear this transmission.</summary>
+    public event Action? MicrophoneSilent;
+
     public event Action<string>? ErrorOccurred;
 
     /// <summary>Starts playback (and capture, per the options). Does nothing once running or after disposal.</summary>
@@ -242,6 +252,8 @@ public sealed class NodeAudioEngine : IAsyncDisposable
             _channel.VoiceFrameReceived += OnVoiceFrameReceived;
             _device.ErrorOccurred += OnDeviceError;
             _device.StartPlayback();
+            _channel.TransmittingChanged += OnOverChanged;
+            if (_channel.IsTransmitting) OnOverChanged(true);
             if (_options.OpenMicOnlyWhileKeyed)
             {
                 _channel.TransmittingChanged += OnTransmittingChanged;
@@ -273,6 +285,7 @@ public sealed class NodeAudioEngine : IAsyncDisposable
 
             _channel.VoiceFrameReceived -= OnVoiceFrameReceived;
             _channel.TransmittingChanged -= OnTransmittingChanged;
+            _channel.TransmittingChanged -= OnOverChanged;
             _device.ErrorOccurred -= OnDeviceError;
             cts.Cancel();
 
@@ -286,6 +299,7 @@ public sealed class NodeAudioEngine : IAsyncDisposable
             _sendTask = null;
         }
 
+        EndOver();   // a call that dropped while keyed still gets its report
         if (stopError != null) OnDeviceError(stopError);
         if (playout != null) await playout.ConfigureAwait(false);
         if (send != null) await send.ConfigureAwait(false);
@@ -296,6 +310,31 @@ public sealed class NodeAudioEngine : IAsyncDisposable
         _outputMeter.Reset();
         InputLevelChanged?.Invoke(AudioLevels.Silent);
         OutputLevelChanged?.Invoke(AudioLevels.Silent);
+    }
+
+    // ----- per-transmission measurement -----
+
+    private void OnOverChanged(bool transmitting)
+    {
+        if (!transmitting)
+        {
+            EndOver();
+            return;
+        }
+
+        int over = _txMonitor.Begin();
+        _ = WarnIfSilentAsync(over);
+    }
+
+    private async Task WarnIfSilentAsync(int over)
+    {
+        await Task.Delay(_options.SilentMicWarningAfter).ConfigureAwait(false);
+        if (_cts != null && _txMonitor.IsStillSilent(over)) MicrophoneSilent?.Invoke();
+    }
+
+    private void EndOver()
+    {
+        if (_txMonitor.End() is { } report) TransmitOverEnded?.Invoke(report);
     }
 
     // ----- Mic gating (OpenMicOnlyWhileKeyed) -----
@@ -387,6 +426,8 @@ public sealed class NodeAudioEngine : IAsyncDisposable
         InputLevelChanged?.Invoke(_inputMeter.Process(scaled));
 
         if (!_channel.IsTransmitting) return;
+
+        _txMonitor.Add(frame, scaled);
 
         if (TxFrameCaptured is { } txHandler)
         {

@@ -75,6 +75,7 @@ public sealed class NodeXMediaBrowserService : MediaBrowserService, AudioManager
     private readonly Dictionary<NodeLink, Action<bool, PttSource>> _hooks = [];
     private Action<NodeLink>? _linkAdded;
     private Action<NodeLink>? _linkRemoved;
+    private Action<string>? _micSilent;
 
     public override void OnCreate()
     {
@@ -103,6 +104,15 @@ public sealed class NodeXMediaBrowserService : MediaBrowserService, AudioManager
         rt.LinkAdded += _linkAdded;
         rt.LinkRemoved += _linkRemoved;
         foreach (var existing in rt.Links) Hook(existing);
+
+        // A driver cannot see a level meter: say it out loud when the microphone is giving nothing.
+        _micSilent = node =>
+        {
+            if (!CarSession.Active) return;
+            Beep(Tone.PropNack, 600);
+            ShowNotice("No microphone audio. Nobody can hear you.");
+        };
+        rt.MicrophoneSilent += _micSilent;
 
         // Who is talking and Active Links recency order: polled because VoiceHold (2000 ms) ends by itself with no
         // event. Changes are throttled to at most every 2 s so the car screen does not flicker.
@@ -151,6 +161,8 @@ public sealed class NodeXMediaBrowserService : MediaBrowserService, AudioManager
         if (_linkAdded != null) rt.LinkAdded -= _linkAdded;
         if (_linkRemoved != null) rt.LinkRemoved -= _linkRemoved;
         foreach (var link in _hooks.Keys.ToArray()) Unhook(link);
+        if (_micSilent != null) rt.MicrophoneSilent -= _micSilent;
+        _micSilent = null;
         _rxTimer?.Dispose();
         _rxTimer = null;
         if (_carChanged != null) CarSession.Changed -= _carChanged;

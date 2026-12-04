@@ -119,6 +119,9 @@ public sealed class NodeRuntime : IAsyncDisposable
     /// <summary>Raised when the effective transmit noise reduction mode changes.</summary>
     public event Action<MicNoiseReductionMode>? MicNoiseReductionChanged;
 
+    /// <summary>Raised (node number) when a keyed transmission is carrying only digital silence from the microphone.</summary>
+    public event Action<string>? MicrophoneSilent;
+
     /// <summary>Active receive auto-level toggle (updated immediately for live switches).</summary>
     public bool LiveRxAutoLevel { get; private set; }
 
@@ -1188,6 +1191,14 @@ public sealed class NodeRuntime : IAsyncDisposable
         link.Ptt.ListenOnlyReason = $"Node {c.Node} is listen-only. Choose it as the transmit node to talk on it.";
         link.Audio.Muted = c.Muted;
         link.Error += m => ErrorOccurred?.Invoke(ForNode(c, m));
+        // Always logged: this is the evidence for "I keyed but nobody heard me".
+        link.Audio.TransmitOverEnded += report => Log.Info("tx",
+            $"node {c.Node}: {report}; noise reduction={link.Audio.MicNoiseReduction}, car={IsInCar}");
+        link.Audio.MicrophoneSilent += () =>
+        {
+            Log.Info("tx", $"node {c.Node}: microphone is delivering silence while keyed (car={IsInCar})");
+            MicrophoneSilent?.Invoke(c.Node);
+        };
         link.Session.StateChanged += state => OnLinkState(c, link, state);
 
         var dialClock = Stopwatch.StartNew();

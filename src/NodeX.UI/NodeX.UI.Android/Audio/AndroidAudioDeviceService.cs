@@ -19,7 +19,8 @@ public sealed class AndroidAudioDeviceService : IAudioDeviceService
 {
     private const int IdleReleaseMs = 15_000;
     private const int IdleCheckPeriodMs = 5_000;
-    private const int PreferredCaptureRate = 16_000;
+    private const int FallbackCaptureRate = 16_000;
+    private const int CaptureCheckAfterReads = 50;   // about 1 s: long enough for Android to have settled the route
 
     private static int _loudnessTargetMb;
     private static event Action? LoudnessBoostChanged;
@@ -109,15 +110,14 @@ public sealed class AndroidAudioDeviceService : IAudioDeviceService
             if (_captureRunning) return;
             _onPcm = onPcmSampleBlock;
 
+            // 8 kHz first, as in every version up to 1.37. 1.38 preferred 16 kHz and resampled; car transmit was
+            // reported silent after it, so the wider rate is only a fallback.
             int usedRate = AudioFormat.SampleRate;
-            AudioRecord? record = TryCreateAudioRecord(PreferredCaptureRate);
-            if (record != null)
+            AudioRecord? record = TryCreateAudioRecord(AudioFormat.SampleRate);
+            if (record == null)
             {
-                usedRate = PreferredCaptureRate;
-            }
-            else
-            {
-                record = TryCreateAudioRecord(AudioFormat.SampleRate);
+                record = TryCreateAudioRecord(FallbackCaptureRate);
+                if (record != null) usedRate = FallbackCaptureRate;
             }
 
             if (record == null)
@@ -250,11 +250,13 @@ public sealed class AndroidAudioDeviceService : IAudioDeviceService
         var resampler = _captureResampler;
         short[]? outBuffer = resampler != null ? new short[resampler.MaxOutputSamples(captureSamples)] : null;
         var record = _record;
+        int reads = 0;
         while (_captureRunning && record != null)
         {
             int n = record.Read(buffer, 0, buffer.Length);
             if (n > 0)
             {
+                if (++reads == CaptureCheckAfterReads) LogCaptureRoute(record);
                 if (resampler != null && outBuffer != null)
                 {
                     int outCount = resampler.Process(buffer.AsSpan(0, n), outBuffer);
@@ -271,6 +273,23 @@ public sealed class AndroidAudioDeviceService : IAudioDeviceService
                 ErrorOccurred?.Invoke($"AudioRecord.Read failed ({n}).");
                 break;
             }
+        }
+    }
+
+    /// <summary>Logs which microphone Android gave this recording and whether the system is silencing it.</summary>
+    private static void LogCaptureRoute(AudioRecord record)
+    {
+        try
+        {
+            string device = record.RoutedDevice?.Type.ToString() ?? "unknown";
+            string silenced = OperatingSystem.IsAndroidVersionAtLeast(29)
+                ? record.ActiveRecordingConfiguration?.IsClientSilenced.ToString() ?? "unknown"
+                : "unknown";
+            DiagnosticLog.Default.Info("audio", $"capture route: microphone={device}, silencedByAndroid={silenced}, inCar={CarSession.Active}");
+        }
+        catch (Exception ex)
+        {
+            DiagnosticLog.Default.Info("audio", $"capture route unavailable: {ex.Message}");
         }
     }
 
