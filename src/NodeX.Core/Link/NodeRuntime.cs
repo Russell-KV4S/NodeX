@@ -110,6 +110,12 @@ public sealed class NodeRuntime : IAsyncDisposable
     /// <summary>Active manual microphone gain multiplier (updated immediately for live sliders).</summary>
     public float LiveMicGain { get; private set; } = 1.0f;
 
+    /// <summary>Active transmit voice clean-up switch (updated immediately by the TX Auto button).</summary>
+    public bool LiveMicProcessing { get; private set; } = true;
+
+    /// <summary>Active automatic transmit level toggle (effective only while <see cref="LiveMicProcessing"/>).</summary>
+    public bool LiveTxAutoLevel { get; private set; } = true;
+
     /// <summary>Effective transmit noise reduction mode (resolved from settings and car state).</summary>
     public MicNoiseReductionMode LiveMicNoiseReduction { get; private set; } = MicNoiseReductionMode.Standard;
 
@@ -162,6 +168,20 @@ public sealed class NodeRuntime : IAsyncDisposable
     }
 
     /// <summary>
+    /// Applies the transmit clean-up and automatic level switches immediately to every active link.
+    /// </summary>
+    public void SetLiveTxAudio(bool micProcessing, bool txAutoLevel)
+    {
+        LiveMicProcessing = micProcessing;
+        LiveTxAutoLevel = txAutoLevel;
+        foreach (var link in Links)
+        {
+            link.Audio.MicProcessing = micProcessing;
+            link.Audio.TxAutoLevel = txAutoLevel;
+        }
+    }
+
+    /// <summary>
     /// Updates whether the device is currently connected to a car (Android Auto) and refreshes the
     /// effective transmit noise reduction mode on all active links and platform audio backends.
     /// </summary>
@@ -183,7 +203,8 @@ public sealed class NodeRuntime : IAsyncDisposable
         LiveMicNoiseReduction = effective;
         foreach (var link in Links)
         {
-            link.Audio.MicProcessing = s.MicProcessing;
+            link.Audio.MicProcessing = LiveMicProcessing;
+            link.Audio.TxAutoLevel = LiveTxAutoLevel;
             link.Audio.MicNoiseReduction = effective;
         }
         if (changed)
@@ -620,6 +641,7 @@ public sealed class NodeRuntime : IAsyncDisposable
             Log.Detailed = cfg.Settings.DetailedLogging;
             SetLiveRxAudio(cfg.Settings.RxGain, cfg.Settings.RxAutoLevel, cfg.Settings.RxLoudnessBoost);
             SetLiveMicGain(cfg.Settings.MicGain);
+            SetLiveTxAudio(cfg.Settings.MicProcessing, cfg.Settings.TxAutoLevel);
             RefreshLiveMicAudio();
             if (previous.Settings.AutoReconnect && !cfg.Settings.AutoReconnect)
                 _ = Task.Run(StopRetriesAfterAutoReconnectOffAsync);   // outside the gate: a dial may need it
@@ -1183,6 +1205,8 @@ public sealed class NodeRuntime : IAsyncDisposable
             Config.Settings with
             {
                 MicGain = LiveMicGain,
+                MicProcessing = LiveMicProcessing,
+                TxAutoLevel = LiveTxAutoLevel,
                 MicNoiseReduction = LiveMicNoiseReduction,
                 RxGain = LiveRxGain,
                 RxAutoLevel = LiveRxAutoLevel
@@ -1193,7 +1217,7 @@ public sealed class NodeRuntime : IAsyncDisposable
         link.Error += m => ErrorOccurred?.Invoke(ForNode(c, m));
         // Always logged: this is the evidence for "I keyed but nobody heard me".
         link.Audio.TransmitOverEnded += report => Log.Info("tx",
-            $"node {c.Node}: {report}; noise reduction={link.Audio.MicNoiseReduction}, car={IsInCar}");
+            $"node {c.Node}: {report}; noise reduction={link.Audio.MicNoiseReduction}, auto level={link.Audio.MicProcessing && link.Audio.TxAutoLevel}, car={IsInCar}");
         link.Audio.MicrophoneSilent += () =>
         {
             Log.Info("tx", $"node {c.Node}: microphone is delivering silence while keyed (car={IsInCar})");

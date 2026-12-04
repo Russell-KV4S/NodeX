@@ -196,7 +196,7 @@
         <Style Selector="UserControl.narrow Button#PttButton">
             <Setter Property="MinHeight" Value="0" />
         </Style>
-        <Style Selector="UserControl.narrow Button#RxAutoLevelButton">
+        <Style Selector="UserControl.narrow Button#RxAutoLevelButton, UserControl.narrow Button#TxAutoLevelButton">
             <Setter Property="MinHeight" Value="24" />
         </Style>
         <Style Selector="UserControl.narrow Button.sortToggle">
@@ -490,6 +490,13 @@
                                            FontSize="{DynamicResource FontSize11}" FontWeight="SemiBold"
                                            Foreground="{DynamicResource TextPrimaryBrush}"
                                            HorizontalAlignment="Right" VerticalAlignment="Center" MinWidth="36" TextAlignment="Right" />
+                                <Button x:Name="TxAutoLevelButton" Grid.Row="1" Grid.Column="3"
+                                        Classes="autoToggle" Classes.active="{Binding TxAutoActive}"
+                                        Command="{Binding ToggleTxAutoLevelCommand}"
+                                        AutomationProperties.Name="Auto-level my transmit voice"
+                                        ToolTip.Tip="Automatically adjust your microphone level while you talk"
+                                        Content="Auto" Margin="6,0,0,0" Padding="8,2" MinWidth="44" MinHeight="24"
+                                        FontSize="{DynamicResource FontSize11}" FontWeight="SemiBold" VerticalAlignment="Center" />
                             </Grid>
 
                             <!-- The key, with the Android phone/speaker chip beside it (thumb reach) -->

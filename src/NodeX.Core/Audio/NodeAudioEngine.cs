@@ -43,6 +43,9 @@ public sealed record NodeAudioEngineOptions
     /// </summary>
     public bool MicProcessing { get; init; }
 
+    /// <summary>Automatic transmit level while <see cref="MicProcessing"/> is on.</summary>
+    public bool TxAutoLevel { get; init; } = true;
+
     /// <summary>
     /// Transmit microphone noise reduction mode (<see cref="MicNoiseReductionMode.Off"/> by default here;
     /// <see cref="NodeLink"/> passes the user's effective setting).
@@ -77,6 +80,7 @@ public sealed class NodeAudioEngine : IAsyncDisposable
     private readonly Lock _decodeLock = new();
     private float _micGain;
     private bool _micProcessing;
+    private bool _txAutoLevel;
     private int _micNoiseReduction;
 
     // Start and Stop exclude each other. A call that is hung up straight after it is accepted starts its audio
@@ -99,12 +103,13 @@ public sealed class NodeAudioEngine : IAsyncDisposable
         _options = options ?? new NodeAudioEngineOptions();
         _micGain = SanitizeMicGain(_options.MicGain);
         _micProcessing = _options.MicProcessing;
+        _txAutoLevel = _options.TxAutoLevel;
         var nrMode = MicNoiseReductionPolicy.Sanitize(_options.MicNoiseReduction);
         _micNoiseReduction = (int)nrMode;
         _micProcessor = new MicProcessor(new MicProcessorOptions
         {
             HighPass = _options.MicProcessing,
-            AutoGain = _options.MicProcessing,
+            AutoGain = _options.MicProcessing && _options.TxAutoLevel,
             NoiseReduction = nrMode
         });
         _rxProcessor = new RxAudioProcessor
@@ -146,7 +151,21 @@ public sealed class NodeAudioEngine : IAsyncDisposable
         {
             Volatile.Write(ref _micProcessing, value);
             _micProcessor.HighPass = value;
-            _micProcessor.AutoGain = value;
+            _micProcessor.AutoGain = value && TxAutoLevel;
+        }
+    }
+
+    /// <summary>
+    /// Automatic transmit level, effective only while <see cref="MicProcessing"/> is on
+    /// (can be updated live while capturing).
+    /// </summary>
+    public bool TxAutoLevel
+    {
+        get => Volatile.Read(ref _txAutoLevel);
+        set
+        {
+            Volatile.Write(ref _txAutoLevel, value);
+            _micProcessor.AutoGain = value && MicProcessing;
         }
     }
 

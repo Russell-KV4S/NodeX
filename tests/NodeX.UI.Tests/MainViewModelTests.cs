@@ -209,6 +209,37 @@ public class MainViewModelTests
     }
 
     [AvaloniaFact]
+    public async Task TxAutoButton_TogglesOnlyAutomaticLevel_OnTheLiveLink_AndPersists()
+    {
+        await using var f = new Fixture();
+        await f.Vm.InitializeAsync();
+        await f.Connect("2000");
+
+        Assert.True(f.Vm.TxAutoActive);
+        f.Vm.ToggleTxAutoLevelCommand.Execute(null);
+        Assert.False(f.Vm.TxAutoActive);
+        Assert.True(f.Vm.MicProcessing);   // rumble filter and limiter stay on
+        Assert.False(f.Runtime.Link!.Audio.TxAutoLevel);
+        Assert.True(f.Runtime.Link.Audio.MicProcessing);
+        await Until(() => !f.Runtime.Config.Settings.TxAutoLevel && f.Runtime.Config.Settings.MicProcessing);
+
+        // Connecting to or leaving a car must not undo the button.
+        f.Runtime.SetInCar(true);
+        Assert.False(f.Runtime.Link.Audio.TxAutoLevel);
+        f.Runtime.SetInCar(false);
+
+        // With voice clean-up off, asking for automatic level turns both on.
+        f.Runtime.SetLiveTxAudio(false, false);
+        f.Vm.MicProcessing = false;
+        Assert.False(f.Vm.TxAutoActive);
+        f.Vm.ToggleTxAutoLevelCommand.Execute(null);
+        Assert.True(f.Vm.TxAutoActive);
+        Assert.True(f.Runtime.Link.Audio.MicProcessing);
+        Assert.True(f.Runtime.Link.Audio.TxAutoLevel);
+        await Until(() => f.Runtime.Config.Settings.TxAutoLevel && f.Runtime.Config.Settings.MicProcessing);
+    }
+
+    [AvaloniaFact]
     public async Task DynamicLinkOrder_MovesActiveRxAndLocalTxToTop_SkipsMuted_AndTogglesFixed()
     {
         await using var f = new Fixture();

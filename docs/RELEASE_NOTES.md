@@ -1,3 +1,14 @@
+NodeX 1.42 adds a **TX Auto button** beside the transmit gain slider.
+
+- **Auto** turns automatic microphone level on and off while you are linked, the same way the receive Auto button does. It is **on by default**, so you sound as before until you press it.
+- The rumble filter, limiter and noise reduction are not changed by it. Settings has a matching **Auto-level my voice** checkbox.
+
+About the earlier reports of silent Android Auto transmit: the likely cause was the **listening device** not playing audio. If nobody seems to hear you, check on a second listening device too.
+
+Automated builds, 932 Core tests and 71 headless UI tests pass. **The new button has not yet been tried on a phone or on air.**
+
+**From 1.41**
+
 NodeX 1.41 is a **diagnostic release** for reports that keying from Android Auto still did not get audio through on 1.40. **The cause has not been established.**
 
 - **In Android Auto, noise reduction is now off** unless you tick **Use Strong noise reduction in the car**. The microphone also records at 8 kHz again, as up to 1.37.

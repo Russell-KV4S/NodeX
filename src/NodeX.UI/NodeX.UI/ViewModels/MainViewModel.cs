@@ -1459,6 +1459,17 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     public partial bool RxAutoLevel { get; set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TxAutoActive))]
+    public partial bool MicProcessing { get; set; } = true;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TxAutoActive))]
+    public partial bool TxAutoLevel { get; set; } = true;
+
+    /// <summary>Whether the transmit level is really being adjusted: needs voice clean-up as well.</summary>
+    public bool TxAutoActive => MicProcessing && TxAutoLevel;
+
+    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(MicGainDisplay))]
     public partial double MicGain { get; set; } = 1.0;
 
@@ -1491,6 +1502,23 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         ScheduleSaveAudioGains(debounceMs: 0);
     }
 
+    [RelayCommand]
+    public void ToggleTxAutoLevel()
+    {
+        if (TxAutoActive)
+        {
+            TxAutoLevel = false;
+        }
+        else
+        {
+            // Automatic level is part of the voice clean-up, so asking for it turns that on too.
+            MicProcessing = true;
+            TxAutoLevel = true;
+        }
+        _runtime.SetLiveTxAudio(MicProcessing, TxAutoLevel);
+        ScheduleSaveAudioGains(debounceMs: 0);
+    }
+
     private void ScheduleSaveAudioGains(int debounceMs)
     {
         _gainSaveCts?.Cancel();
@@ -1505,11 +1533,15 @@ public partial class MainViewModel : ViewModelBase, IDisposable
             debounceMs,
             s => Math.Abs(s.RxGain - _runtime.LiveRxGain) >= 0.001f
                 || s.RxAutoLevel != _runtime.LiveRxAutoLevel
+                || s.MicProcessing != _runtime.LiveMicProcessing
+                || s.TxAutoLevel != _runtime.LiveTxAutoLevel
                 || Math.Abs(s.MicGain - _runtime.LiveMicGain) >= 0.001f,
             s => s with
             {
                 RxGain = _runtime.LiveRxGain,
                 RxAutoLevel = _runtime.LiveRxAutoLevel,
+                MicProcessing = _runtime.LiveMicProcessing,
+                TxAutoLevel = _runtime.LiveTxAutoLevel,
                 MicGain = _runtime.LiveMicGain
             },
             () =>
@@ -1704,6 +1736,8 @@ public partial class MainViewModel : ViewModelBase, IDisposable
             {
                 RxGain = RxAudioProcessor.SanitizeGain(s.RxGain);
                 RxAutoLevel = s.RxAutoLevel;
+                MicProcessing = s.MicProcessing;
+                TxAutoLevel = s.TxAutoLevel;
                 MicGain = NodeAudioEngine.SanitizeMicGain(s.MicGain);
             }
             finally

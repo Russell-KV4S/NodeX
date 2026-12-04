@@ -272,6 +272,19 @@ public class SettingsViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task TxAutoLevel_DefaultsOn_AndSurvivesSave()
+    {
+        Assert.True(new NodeSettings().TxAutoLevel);
+        await _config.SaveAsync(new NodeSettings { NodeNumber = "523802", TxAutoLevel = false }, "pw");
+
+        var vm = Create();
+        await vm.LoadAsync();
+        Assert.False(vm.TxAutoLevel);
+        await vm.SaveCommand.ExecuteAsync(null);
+        Assert.False((await _config.LoadAsync()).Settings.TxAutoLevel);
+    }
+
+    [Fact]
     public async Task RxAudioSettings_LoadAndSaveRoundTrip()
     {
         await _config.SaveAsync(new NodeSettings

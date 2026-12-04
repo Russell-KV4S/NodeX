@@ -640,7 +640,7 @@ public partial class MainView : UserControl
             Place(SpkMeterValue, 0, 5, 1);
             SpkMeterLabel.Margin = new Thickness(14, 0, 0, 0);
 
-            GainsGrid.ColumnDefinitions = ColumnDefinitions.Parse("Auto,*,Auto,Auto,Auto,*,Auto");
+            GainsGrid.ColumnDefinitions = ColumnDefinitions.Parse("Auto,*,Auto,Auto,Auto,*,Auto,Auto");
             GainsGrid.RowDefinitions = RowDefinitions.Parse("Auto");
             GainsGrid.RowSpacing = 0;
             Place(RxGainLabel, 0, 0, 1);
@@ -650,6 +650,7 @@ public partial class MainView : UserControl
             Place(TxGainLabel, 0, 4, 1);
             Place(TxGainSlider, 0, 5, 1);
             Place(TxGainValue, 0, 6, 1);
+            Place(TxAutoLevelButton, 0, 7, 1);
             TxGainLabel.Margin = new Thickness(14, 0, 0, 0);
         }
         else
@@ -675,6 +676,7 @@ public partial class MainView : UserControl
             Place(TxGainLabel, 1, 0, 1);
             Place(TxGainSlider, 1, 1, 1);
             Place(TxGainValue, 1, 2, 1);
+            Place(TxAutoLevelButton, 1, 3, 1);
             TxGainLabel.Margin = default;
         }
 
