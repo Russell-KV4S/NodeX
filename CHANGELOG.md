@@ -1,5 +1,10 @@
 # Change log
 
+## 2026-12-05: 1.43 / code 46
+
+- New wording (the owner's) on the **Support NodeX** card in Settings.
+- **Validation:** **932 Core** and **71 headless UI** tests pass; solution builds with 0 warnings. The card was not looked at on a device.
+
 ## 2026-12-04: 1.42 / code 45
 
 - **TX Auto button** beside the TX slider turns automatic transmit level on and off (new `TxAutoLevel` setting, default on, so sound is unchanged). The rumble filter and limiter stay on. With **Clean up my voice** off the button shows off, and pressing it turns both on. Also a checkbox in Settings; applies live and survives car connect/disconnect.

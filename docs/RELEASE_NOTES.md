@@ -1,3 +1,9 @@
+NodeX 1.43 updates the wording on the **Support NodeX** card in Settings. Nothing else in the app changed.
+
+Automated builds, 932 Core tests and 71 headless UI tests pass.
+
+**From 1.42**
+
 NodeX 1.42 adds a **TX Auto button** beside the transmit gain slider.
 
 - **Auto** turns automatic microphone level on and off while you are linked, the same way the receive Auto button does. It is **on by default**, so you sound as before until you press it.

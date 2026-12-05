@@ -14,7 +14,7 @@ Rules:
 
 ## Pending
 
-1.42 (code 45), pending Google Play upload (2026-12-04; covers 1.35–1.42).
+1.43 (code 46), pending Google Play upload (2026-12-05; covers 1.35–1.43; 1.43 only rewords the Support NodeX card, not listed).
 
 ```
 <en-US>

@@ -62,7 +62,7 @@
                 <StackPanel Spacing="10">
                     <TextBlock Classes="sectionTitle" Text="Support NodeX" />
                     <TextBlock Classes="hint" Margin="0"
-                               Text="NodeX is free, with no ads. If it's useful to you, you can leave a tip to help with development. Tipping is optional and doesn't change anything in the app." />
+                               Text="NodeX is a free, open source ham radio project that I build in my spare time. If you're enjoying it, a coffee helps keep it going. It's completely optional, and every feature is yours either way. 73!" />
                     <Button x:Name="TipJarButton" Classes="tipJar" Click="OnTipJarClick"
                             HorizontalAlignment="Center" HorizontalContentAlignment="Center"
                             MinWidth="140" MinHeight="52" Padding="24,6" CornerRadius="26"
