@@ -318,8 +318,35 @@ public partial class MainView : UserControl
     /// </summary>
     private void OnWindowDeactivated(object? sender, EventArgs e) => ReleaseSpacePtt();
 
+    /// <summary>Keys that keep their normal job and can never be the push-to-talk key.</summary>
+    private static bool IsProtectedDesktopKey(Key key) => key is
+        Key.None or Key.Space or Key.Escape or Key.Tab or Key.Enter or Key.Back or Key.Delete
+        or Key.LeftShift or Key.RightShift or Key.LeftCtrl or Key.RightCtrl or Key.LeftAlt or Key.RightAlt
+        or Key.LWin or Key.RWin or Key.CapsLock or Key.NumLock or Key.Scroll
+        or Key.Up or Key.Down or Key.Left or Key.Right or Key.Home or Key.End or Key.PageUp or Key.PageDown;
+
+    /// <summary>
+    /// Offers a key event to the chosen push-to-talk key (desktop). Press: only while no panel is in front and the
+    /// focus is not in a text box, except while choosing the key. Release: always, so a key never stays "held".
+    /// Returns true when the event was used.
+    /// </summary>
+    private bool OfferDesktopPttKey(KeyEventArgs e, bool down)
+    {
+        if (!AppServices.DesktopKeyPtt || IsProtectedDesktopKey(e.Key) || e.KeyModifiers != KeyModifiers.None && down) return false;
+        var mapper = AppServices.HardwarePtt;
+        if (down && !mapper.IsLearning)
+        {
+            if (e.Source is TextBox) return false;
+            if (DataContext is MainViewModel vm
+                && (vm.IsSettingsOpen || vm.IsSearchOpen || vm.IsPrivateNodesOpen || vm.IsHistoryOpen || vm.IsCastOpen || !vm.CanKey))
+                return false;
+        }
+        return mapper.OnKey(NodeX.Core.HardwarePttMapper.DesktopKeyBase + (int)e.Key, down, isRepeat: false);
+    }
+
     private void ReleaseSpacePtt()
     {
+        AppServices.HardwarePtt.ReleaseHeld();
         if (!_spacePttDown) return;
         _spacePttDown = false;
         if (DataContext is MainViewModel vm) _ = vm.HandleSpacebarPttAsync(false);
@@ -327,6 +354,7 @@ public partial class MainView : UserControl
 
     private void OnViewKeyDown(object? sender, KeyEventArgs e)
     {
+        if (OfferDesktopPttKey(e, true)) { e.Handled = true; return; }
         // Space belongs to the focused control when it has a use for it (typing, pressing, opening a list).
         if (e.Key != Key.Space || e.Source is TextBox or Button or ComboBox or ComboBoxItem or ListBoxItem or Slider) return;
         if (_spacePttDown) { e.Handled = true; return; }
@@ -341,6 +369,7 @@ public partial class MainView : UserControl
 
     private void OnViewKeyUp(object? sender, KeyEventArgs e)
     {
+        if (OfferDesktopPttKey(e, false)) { e.Handled = true; return; }
         if (e.Key != Key.Space || !_spacePttDown) return;
         _spacePttDown = false;
         e.Handled = true;

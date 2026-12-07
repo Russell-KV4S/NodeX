@@ -52,6 +52,7 @@ public static class AndroidAudioRoute
         if (OperatingSystem.IsAndroidVersionAtLeast(31))
         {
             AudioDeviceInfo? chosen = Find(am, AudioDeviceType.BluetoothSco)
+                                      ?? Find(am, AudioDeviceType.UsbHeadset)
                                       ?? Find(am, AudioDeviceType.WiredHeadset)
                                       ?? Find(am, AudioDeviceType.BuiltinEarpiece);
             result = chosen != null && am.SetCommunicationDevice(chosen);
@@ -127,6 +128,17 @@ public static class AndroidAudioRoute
         am.Mode = Mode.Normal;
         if (wasSpeaker || wasNonNormal)
             DiagnosticLog.Default.Info("audio", $"route -> reset (Mode.Normal, wasSpeaker={wasSpeaker}, wasNonNormalMode={wasNonNormal})");
+    }
+
+    /// <summary>A plugged-in USB microphone or USB headset input, or null. Needs Android 6 (API 23) or newer.</summary>
+    public static AudioDeviceInfo? FindUsbInput(AudioManager am)
+    {
+        if (!OperatingSystem.IsAndroidVersionAtLeast(23)) return null;
+        var inputs = am.GetDevices(GetDevicesTargets.Inputs);
+        if (inputs == null) return null;
+        foreach (var device in inputs)
+            if (device?.Type is AudioDeviceType.UsbDevice or AudioDeviceType.UsbHeadset) return device;
+        return null;
     }
 
     [System.Runtime.Versioning.SupportedOSPlatform("android31.0")]

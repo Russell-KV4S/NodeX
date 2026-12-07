@@ -11,6 +11,12 @@ public sealed class HardwarePttMapper
     // Android codes that must never be captured or consumed: Home, Back, Power, App switch, Menu.
     private static readonly HashSet<int> Reserved = [3, 4, 26, 82, 187];
 
+    /// <summary>
+    /// Desktop key codes are this plus the Avalonia <c>Key</c> value, so they can never equal an Android code
+    /// (Android codes are all below 1000) or its reserved list.
+    /// </summary>
+    public const int DesktopKeyBase = 0x10000;
+
     private readonly Lock _gate = new();
     private int _mapped;
     private bool _learning;
@@ -49,6 +55,17 @@ public sealed class HardwarePttMapper
 
     /// <summary>Raised when learn mode starts or ends without a key (cancelled).</summary>
     public event Action? LearningChanged;
+
+    /// <summary>
+    /// Reports a release if the mapped key is currently held. Call when the window loses focus: the real key-up goes
+    /// to another window, and the transmitter must not stay keyed.
+    /// </summary>
+    public void ReleaseHeld()
+    {
+        bool release;
+        lock (_gate) { release = _isDown; _isDown = false; }
+        if (release) Pressed?.Invoke(false);
+    }
 
     /// <summary>The next ordinary key press is captured instead of being delivered.</summary>
     public void BeginLearn()

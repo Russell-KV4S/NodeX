@@ -26,6 +26,22 @@ public class HardwarePttMapperTests
     }
 
     [Fact]
+    public void ReleaseHeld_UnkeysAHeldKey_AndIsHarmlessOtherwise()
+    {
+        int key = HardwarePttMapper.DesktopKeyBase + 70;   // a desktop code, clear of the Android reserved list
+        var (m, presses) = Create(key);
+
+        m.ReleaseHeld();                       // nothing held: no event
+        Assert.Empty(presses);
+
+        m.OnKey(key, true, false);
+        m.ReleaseHeld();                       // focus lost while held
+        m.OnKey(key, false, false);            // the late real key-up must not report a second release
+
+        Assert.Equal([true, false], presses);
+    }
+
+    [Fact]
     public void AutoRepeat_IsConsumedButNotReportedAgain()
     {
         var (m, presses) = Create();

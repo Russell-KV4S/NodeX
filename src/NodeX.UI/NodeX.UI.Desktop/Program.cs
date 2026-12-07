@@ -98,6 +98,12 @@ sealed class Program
 
         AppServices.AudioDeviceLister = DesktopAudioDevices.List;
 
+        AppServices.DesktopKeyPtt = true;
+        AppServices.HardwareKeyNamer = code =>
+            code >= NodeX.Core.HardwarePttMapper.DesktopKeyBase
+                ? ((Avalonia.Input.Key)(code - NodeX.Core.HardwarePttMapper.DesktopKeyBase)).ToString()
+                : $"Key {code}";
+
         // Desktop "send logs": show the log file in the file manager; the user attaches it to an e-mail.
         AppServices.LogSharer = (path, _) => RevealFileInManager(path);
         AppServices.AudioFileSharer = (path, _) => RevealFileInManager(path);

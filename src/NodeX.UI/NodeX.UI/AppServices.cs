@@ -236,6 +236,9 @@ public static class AppServices
     /// <summary>True where a head can deliver hardware key events (Android), so Settings offers the mapping.</summary>
     public static bool HardwareKeysSupported { get; set; }
 
+    /// <summary>True on desktop: a keyboard key (or a USB pedal or button that types one) can be chosen as push-to-talk.</summary>
+    public static bool DesktopKeyPtt { get; set; }
+
     /// <summary>Turns a key code into a readable name; set by the head. Falls back to "Key n".</summary>
     public static Func<int, string>? HardwareKeyNamer { get; set; }
 

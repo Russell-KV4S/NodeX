@@ -127,6 +127,7 @@ public sealed class AndroidAudioDeviceService : IAudioDeviceService
                     "Microphone could not be opened. Is RECORD_AUDIO granted and the mic free?");
             }
 
+            PreferUsbInput(record);
             _record = record;
             _captureRate = usedRate;
             _captureResampler = usedRate == AudioFormat.SampleRate
@@ -140,6 +141,29 @@ public sealed class AndroidAudioDeviceService : IAudioDeviceService
             _captureRunning = true;
             _captureThread = new Thread(CaptureLoop) { IsBackground = true, Name = "NodeX-Capture" };
             _captureThread.Start();
+        }
+    }
+
+    /// <summary>
+    /// If a USB microphone or USB headset is plugged in, ask Android to record from it instead of the phone's own mic.
+    /// Skipped in the car (the car owns the mic there). Best effort: Android may still choose otherwise, which the
+    /// "capture route" log line reports.
+    /// </summary>
+    private static void PreferUsbInput(AudioRecord record)
+    {
+        if (CarSession.Active) return;
+        try
+        {
+            if (global::Android.App.Application.Context.GetSystemService(global::Android.Content.Context.AudioService)
+                is not AudioManager am) return;
+            var usb = AndroidAudioRoute.FindUsbInput(am);
+            if (usb == null) return;
+            bool ok = record.SetPreferredDevice(usb);
+            DiagnosticLog.Default.Info("audio", $"USB microphone found ({usb.Type}); preferred input set: {ok}");
+        }
+        catch (Exception ex)
+        {
+            DiagnosticLog.Default.Detail("audio", $"USB input preference failed: {ex.Message}");
         }
     }
 

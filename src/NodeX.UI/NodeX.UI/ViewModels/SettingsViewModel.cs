@@ -145,6 +145,9 @@ public partial class SettingsViewModel : ViewModelBase
 
     public bool HardwareKeysSupported => AppServices.HardwareKeysSupported;
 
+    /// <summary>Desktop: a keyboard key or a USB pedal/button that types a key can be the push-to-talk key.</summary>
+    public bool DesktopKeyPttSupported => AppServices.DesktopKeyPtt;
+
     /// <summary>The Android Auto Talk options exist only on Android and only in the full (non-Play) edition.</summary>
     public bool CarTalkSupported => AppServices.HardwareKeysSupported && NodeX.Core.BuildFlavor.CarTalkAllowed;
 
@@ -474,6 +477,7 @@ public partial class SettingsViewModel : ViewModelBase
         // Platform capabilities are plain properties read at bind time; re-announce them each time Settings opens.
         OnPropertyChanged(nameof(AudioRouteSupported));
         OnPropertyChanged(nameof(HardwareKeysSupported));
+        OnPropertyChanged(nameof(DesktopKeyPttSupported));
         OnPropertyChanged(nameof(CarTalkSupported));
         OnPropertyChanged(nameof(LogSharingSupported));
         OnPropertyChanged(nameof(PermissionsSupported));

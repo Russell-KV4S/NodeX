@@ -305,6 +305,22 @@
                                    Text="Press “Choose button”, then press a volume key or a headset button. It then works like the on-screen PTT: hold to talk, or tap to start and tap again to stop if Toggle PTT is on. It works while NodeX is on screen; a volume key used this way no longer changes the volume. Save to keep it." />
                     </StackPanel>
 
+                    <!-- A keyboard key / USB pedal as PTT (desktop) -->
+                    <StackPanel IsVisible="{Binding DesktopKeyPttSupported}">
+                        <TextBlock Classes="label" Text="Key or USB button for push-to-talk" />
+                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                            <TextBlock Grid.Column="0" Text="{Binding HardwareKeyText}" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap"
+                                       AutomationProperties.LiveSetting="Polite" />
+                            <Button Grid.Column="1" Content="Choose key" Command="{Binding LearnHardwareKeyCommand}"
+                                    MinHeight="44" Padding="12,0" CornerRadius="6" />
+                            <Button Grid.Column="2" Content="Clear" Command="{Binding ClearHardwareKeyCommand}"
+                                    IsEnabled="{Binding HasHardwareKey}" MinHeight="44" Padding="12,0" CornerRadius="6" />
+                        </Grid>
+                        <TextBlock Classes="hint" TextWrapping="Wrap"
+                                   Text="Press “Choose key”, then press the key, foot pedal or USB button you want (anything that types a key works). It then works like the Space bar: hold to talk, or tap to start and tap again to stop if Toggle PTT is on. It works only while the NodeX window is in front, with no panel open and not while typing in a box. Space, Tab, Enter, Esc, arrows and modifier keys can't be chosen. Save to keep it." />
+                    </StackPanel>
+
                     <!-- A Bluetooth headset's Play/Pause button as PTT (Android; off by default) -->
                     <StackPanel Spacing="6" IsVisible="{Binding HardwareKeysSupported}">
                         <CheckBox Content="Headset Play/Pause button is push-to-talk"
