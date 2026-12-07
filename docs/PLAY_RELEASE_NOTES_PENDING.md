@@ -14,15 +14,16 @@ Rules:
 
 ## Pending
 
-1.43 (code 46), pending Google Play upload (2026-12-05; covers 1.35–1.43; 1.43 only rewords the Support NodeX card, not listed).
+1.44 (code 47), pending Google Play upload (2026-12-06; covers 1.35–1.44; 1.43 only rewords the Support NodeX card, not listed).
 
 ```
 <en-US>
-Added transmit noise reduction (Off, Standard, Strong; off in car unless you choose Strong) and a TX Auto level button.
-Cast station status & live audio to Chromecast TVs/speakers on Wi-Fi; Stop casting now ends cleanly.
-Header, title, Settings, notifications & Android Auto show your node callsign and description.
-Linked nodes sort recent RX/TX first with a Sort: Recent/Fixed toggle.
-Fixed Android background-resume layout glitches and centered phone Transmit here buttons.
+Transmit noise reduction (Off/Standard/Strong) and a TX Auto level button.
+Cast status and live audio to Chromecast on Wi-Fi.
+Callsign and description shown in header, notifications and Android Auto.
+Linked nodes sort recent first (Sort: Recent/Fixed).
+Fixed background-resume layout glitches.
+Uses a plugged-in USB mic or headset as input.
 </en-US>
 ```
 

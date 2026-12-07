@@ -1,3 +1,12 @@
+NodeX 1.44 adds **USB microphone** support on Android and a **push-to-talk key** on desktop.
+
+- **Android:** if a USB microphone or USB headset is plugged in, NodeX asks Android to record from it, and phone mode now prefers a USB headset over the earpiece. Speaker mode is the most reliable with a plain USB mic. A USB-C headset's call or play/pause button already worked as push-to-talk.
+- **Windows, Linux and macOS:** Settings has a new **Key or USB button for push-to-talk** with **Choose key**. Press a key, foot pedal or USB button (anything that types a key). It works like the Space bar: hold to talk, or tap to start and stop with Toggle PTT. It works only while the NodeX window is in front, with no panel open and not while typing in a box. There is no background hotkey, on purpose.
+
+Automated builds, 933 Core tests and 71 headless UI tests pass. **Neither feature has been tried with real hardware yet (USB mic, USB headset button, pedal), on a phone, or on air.**
+
+**From 1.43**
+
 NodeX 1.43 updates the wording on the **Support NodeX** card in Settings. Nothing else in the app changed.
 
 Automated builds, 932 Core tests and 71 headless UI tests pass.

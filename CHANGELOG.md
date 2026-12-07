@@ -1,6 +1,6 @@
 # Change log
 
-## Unreleased
+## 2026-12-06: 1.44 / code 47
 
 - **Desktop PTT key (Windows, Linux, macOS):** Settings has a new "Key or USB button for push-to-talk" row with **Choose key** / **Clear**, reusing the Android key mapper and its saved `HardwarePttKey` (desktop codes are offset by 0x10000 so they never clash with Android ones). Works like the Space bar (hold, or tap with Toggle PTT) but only while the NodeX window is in front, no panel is open and focus is not in a text box. Space, Tab, Enter, Esc, Backspace, Delete, arrows, Home/End/Page keys and modifier keys can't be chosen; a modified press (Ctrl+key) is ignored. Losing focus while held releases the key (`HardwarePttMapper.ReleaseHeld`). **Validation:** 933 Core (1 new) and 71 UI tests pass, 0 warnings. **Not tried on a real keyboard, pedal or air.** No global hotkey yet (nothing while NodeX is in the background).
 - **USB microphone / USB headset (Android):** when one is plugged in, capture asks Android to record from it (`AudioRecord.SetPreferredDevice`), and phone/headset mode now prefers a USB headset after Bluetooth instead of falling to the earpiece (which would have pinned the phone's own mic). Not applied in the car. The existing "capture route" log line shows which mic Android actually used. Android builds with 0 warnings; **not tried with a real USB mic**. Wired PTT buttons were already covered: headset hook / play-pause keys through the media session, and any key via the Learn wizard (the latter only while the app is in front).
