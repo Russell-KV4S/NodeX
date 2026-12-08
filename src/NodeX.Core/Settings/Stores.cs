@@ -41,15 +41,8 @@ public sealed class JsonFileSettingsStore : ISettingsStore
     /// <summary>Per-user app-data location (app-private storage on Android and iOS).</summary>
     public static string DefaultPath => Path.Combine(DefaultDirectory, "settings.json");
 
-    public static string DefaultDirectory
-    {
-        get
-        {
-            string root = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            if (string.IsNullOrEmpty(root)) root = AppContext.BaseDirectory;
-            return Path.Combine(root, "NodeX");
-        }
-    }
+    /// <summary>The current profile's data folder (§4.11); the main profile keeps the original <c>NodeX</c> folder.</summary>
+    public static string DefaultDirectory => AppProfiles.CurrentDirectory;
 
     public string FilePath => _path;
 

@@ -132,6 +132,7 @@ public class NodeSettingsValidatorTests
     }
 }
 
+[Collection(AppProfilesCollection.Name)] // DefaultPath depends on the profile that AppProfilesTests switches
 public class SettingsStoreTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "nodex-tests-" + Guid.NewGuid().ToString("N"));

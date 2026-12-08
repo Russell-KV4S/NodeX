@@ -153,10 +153,14 @@ public partial class MainViewModel : ViewModelBase, IDisposable
 
     public string StationAutomationName => $"Station: {StationDisplayText}";
 
+    /// <summary>"NodeX", or "NodeX (Node 2)" in another profile's window, so two windows are easy to tell apart (§4.11).</summary>
+    private static string AppTitle =>
+        NodeX.Core.Settings.AppProfiles.Current is { } profile ? $"NodeX ({profile})" : "NodeX";
+
     public string WindowTitle =>
         string.Equals(StationDisplayText, "Node not set", StringComparison.OrdinalIgnoreCase)
-            ? "NodeX — AllStarLink Radioless Node"
-            : $"NodeX — Station: {StationDisplayText}";
+            ? $"{AppTitle} — AllStarLink Radioless Node"
+            : $"{AppTitle} — Station: {StationDisplayText}";
 
     public string IdReminderText =>
         !string.IsNullOrWhiteSpace(_runtime.LocalStation?.Callsign)

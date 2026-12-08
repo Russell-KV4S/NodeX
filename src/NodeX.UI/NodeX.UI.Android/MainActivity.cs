@@ -165,9 +165,29 @@ public class MainActivity : AvaloniaMainActivity
         {
             bool down = e.Action == global::Android.Views.KeyEventActions.Down;
             bool up = e.Action == global::Android.Views.KeyEventActions.Up;
+            if ((down || up) && e.RepeatCount == 0) LogKey(e, down);
             if ((down || up) && AppServices.HardwarePtt.OnKey((int)e.KeyCode, down, e.RepeatCount > 0)) return true;
         }
         return base.DispatchKeyEvent(e);
+    }
+
+    /// <summary>
+    /// Records each button press NodeX receives, so a "my PTT button isn't detected" report (2026-12-07, a MAXo
+    /// phone's PTT key, code 58) can show whether the phone delivers the key to NodeX at all. Keys that type a
+    /// character are left out so typed text never lands in a shared log.
+    /// </summary>
+    private static void LogKey(global::Android.Views.KeyEvent e, bool down)
+    {
+        try
+        {
+            if (e.IsPrintingKey) return;
+            int code = (int)e.KeyCode;
+            string device = e.Device?.Name ?? "?";
+            NodeX.Core.Diagnostics.DiagnosticLog.Default.Info("key",
+                $"{(down ? "down" : "up")} {code} {AppServices.NameKey(code)} scan={e.ScanCode} device={device} " +
+                $"mapped={AppServices.HardwarePtt.MappedKey} learning={AppServices.HardwarePtt.IsLearning}");
+        }
+        catch (Exception) { }
     }
 
     protected override void OnDestroy()

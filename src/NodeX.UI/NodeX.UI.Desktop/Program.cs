@@ -16,24 +16,70 @@ sealed class Program
     {
         string? link = Array.Find(args, a => a.StartsWith("nodex://", StringComparison.OrdinalIgnoreCase));
 
+        // Which NodeX this is (§4.11): "--profile Node 2" runs a separate node with its own data folder.
+        string? profile = NodeX.Core.Settings.AppProfiles.ParseArgs(args, out string? profileError);
+        if (profileError != null)
+        {
+            Console.Error.WriteLine($"NodeX: unusable profile name ({profileError})");
+            return;
+        }
+        NodeX.Core.Settings.AppProfiles.Use(profile);
+        string pipe = DeepLinkForwarder.PipeNameFor(profile);
+
         // A clicked nodex:// link starts a new process. If NodeX is already running, hand the link to it and quit,
         // so only one copy registers the node (§4.9). No running copy: carry on and show the link here.
-        if (link != null && DeepLinkForwarder.TrySend(DeepLinkForwarder.DefaultPipeName, link, TimeSpan.FromMilliseconds(500)))
+        if (link != null && DeepLinkForwarder.TrySend(pipe, link, TimeSpan.FromMilliseconds(500)))
             return;
+
+        // One window per profile: a second launch of the same profile brings the open one forward and quits, so the
+        // same node is never registered twice from this PC (§4.11).
+        if (!TryClaimProfile(profile))
+        {
+            DeepLinkForwarder.TrySend(pipe, DeepLinkForwarder.FocusRequest, TimeSpan.FromSeconds(3));
+            return;
+        }
 
         ConfigureServices();
         if (link != null) AppServices.DeliverDeepLink(link);
-        if (OperatingSystem.IsWindows()) WindowsLinkRegistration.EnsureRegistered();
+        // Clicked links always open the main profile, so only the main profile claims them.
+        if (OperatingSystem.IsWindows() && profile == null) WindowsLinkRegistration.EnsureRegistered();
         _ = System.Threading.Tasks.Task.Run(() => DeepLinkForwarder.RunServerAsync(
-            DeepLinkForwarder.DefaultPipeName, OnForwardedLink, System.Threading.CancellationToken.None));
+            pipe, OnForwardedLink, System.Threading.CancellationToken.None, BringToFront));
 
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+    }
+
+    // Held for the life of the process; marks this profile as open.
+    private static System.Threading.Mutex? _profileMutex;
+
+    /// <summary>True when no other NodeX window of this user has <paramref name="profile"/> open.</summary>
+    private static bool TryClaimProfile(string? profile)
+    {
+        string user = new string(Array.ConvertAll((Environment.UserName ?? "user").ToCharArray(),
+            c => char.IsAsciiLetterOrDigit(c) ? c : '_'));
+        try
+        {
+            _profileMutex = new System.Threading.Mutex(true,
+                $"NodeX.UI.Desktop.instance.{user}.{NodeX.Core.Settings.AppProfiles.Key(profile)}", out bool createdNew);
+            return createdNew;
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or System.IO.IOException or System.Threading.WaitHandleCannotBeOpenedException)
+        {
+            // The check itself failed: start rather than refuse to open.
+            return true;
+        }
     }
 
     /// <summary>A link forwarded by a second launch: open the confirmation form and bring the window forward.</summary>
     private static void OnForwardedLink(string link)
     {
         AppServices.DeliverDeepLink(link);
+        BringToFront();
+    }
+
+    /// <summary>Restores and activates the main window (another launch asked for this profile).</summary>
+    private static void BringToFront()
+    {
         Avalonia.Threading.Dispatcher.UIThread.Post(() =>
         {
             if (Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime { MainWindow: { } w })
@@ -99,6 +145,10 @@ sealed class Program
         AppServices.AudioDeviceLister = DesktopAudioDevices.List;
 
         AppServices.DesktopKeyPtt = true;
+
+        // Run another node: each profile is its own window with its own node number and password (§4.11).
+        AppServices.ProfileOpener = DesktopProfiles.Open;
+        if (OperatingSystem.IsWindows()) AppServices.ProfileShortcutCreator = DesktopProfiles.CreateDesktopShortcut;
         AppServices.HardwareKeyNamer = code =>
             code >= NodeX.Core.HardwarePttMapper.DesktopKeyBase
                 ? ((Avalonia.Input.Key)(code - NodeX.Core.HardwarePttMapper.DesktopKeyBase)).ToString()

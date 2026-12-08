@@ -239,6 +239,15 @@ public static class AppServices
     /// <summary>True on desktop: a keyboard key (or a USB pedal or button that types one) can be chosen as push-to-talk.</summary>
     public static bool DesktopKeyPtt { get; set; }
 
+    /// <summary>
+    /// Desktop: opens another profile (null = main) in its own window (§4.11); returns an error message or null.
+    /// Null where profiles are not offered (phones), which hides "Run another node" in Settings.
+    /// </summary>
+    public static Func<string?, string?>? ProfileOpener { get; set; }
+
+    /// <summary>Windows: puts a desktop shortcut that opens a profile; returns an error message or null.</summary>
+    public static Func<string, string?>? ProfileShortcutCreator { get; set; }
+
     /// <summary>Turns a key code into a readable name; set by the head. Falls back to "Key n".</summary>
     public static Func<int, string>? HardwareKeyNamer { get; set; }
 

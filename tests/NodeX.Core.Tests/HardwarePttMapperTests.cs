@@ -197,4 +197,41 @@ public class PttButtonTests
         await c.HandleButtonAsync(true, PttSource.MediaKey);
         Assert.False(c.IsPttActive);
     }
+    [Theory]
+    [InlineData("58", 58)]          // ALT_RIGHT: a MAXo phone's PTT key, as Button Mapper reports it
+    [InlineData(" 24 ", 24)]
+    [InlineData("999", 999)]
+    public void ParseManualAndroidKey_AcceptsKeyNumbers(string text, int expected)
+    {
+        Assert.Null(HardwarePttMapper.ParseManualAndroidKey(text, out int code));
+        Assert.Equal(expected, code);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("abc")]
+    [InlineData("0")]
+    [InlineData("-5")]
+    [InlineData("1000")]
+    [InlineData("5.8")]
+    [InlineData("3")]               // Home
+    [InlineData("4")]               // Back
+    [InlineData("26")]              // Power
+    public void ParseManualAndroidKey_RefusesBadOrReservedNumbers(string? text)
+    {
+        Assert.NotNull(HardwarePttMapper.ParseManualAndroidKey(text, out int code));
+        Assert.Equal(0, code);
+    }
+
+    [Fact]
+    public void TypedInKey_WorksAsPtt()
+    {
+        HardwarePttMapper.ParseManualAndroidKey("58", out int code);
+        var (m, presses) = Create(code);
+
+        Assert.True(m.OnKey(58, down: true, isRepeat: false));
+        Assert.True(m.OnKey(58, down: false, isRepeat: false));
+        Assert.Equal([true, false], presses);
+    }
 }

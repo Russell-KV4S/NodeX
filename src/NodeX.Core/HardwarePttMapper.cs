@@ -17,6 +17,24 @@ public sealed class HardwarePttMapper
     /// </summary>
     public const int DesktopKeyBase = 0x10000;
 
+    /// <summary>
+    /// Checks a key number typed in by hand (Android <c>KeyEvent</c> code, as tools like Button Mapper show it, e.g.
+    /// "58" for ALT_RIGHT). Returns null and the code when usable, or a message saying why not. For phones whose
+    /// button is awkward to press during "Choose button" (field request, 2026-12-07: a MAXo phone's PTT key).
+    /// </summary>
+    public static string? ParseManualAndroidKey(string? text, out int code)
+    {
+        code = 0;
+        string t = (text ?? "").Trim();
+        if (t.Length == 0) return "Type the button's key number.";
+        if (!int.TryParse(t, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int n)
+            || n < 1 || n > 999)
+            return "Use a whole number from 1 to 999.";
+        if (Reserved.Contains(n)) return "That key (Home, Back, Power, Menu or App switch) can't be used.";
+        code = n;
+        return null;
+    }
+
     private readonly Lock _gate = new();
     private int _mapped;
     private bool _learning;

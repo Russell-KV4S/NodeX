@@ -38,6 +38,24 @@ public class DeepLinkForwarderTests
     }
 
     [Fact]
+    public async Task Server_FocusRequest_BringsTheOpenWindowForward_AndIsNotALink()
+    {
+        string pipe = NewPipeName();
+        var links = new List<string>();
+        var focused = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var cts = new CancellationTokenSource();
+        var server = Task.Run(() => DeepLinkForwarder.RunServerAsync(pipe, l => { lock (links) links.Add(l); }, cts.Token,
+            () => focused.TrySetResult()));
+
+        Assert.True(await Task.Run(() => DeepLinkForwarder.TrySend(pipe, DeepLinkForwarder.FocusRequest, TimeSpan.FromSeconds(3))));
+        await focused.Task.WaitAsync(TimeSpan.FromSeconds(5));
+
+        cts.Cancel();
+        await server.WaitAsync(TimeSpan.FromSeconds(5));
+        lock (links) Assert.Empty(links);
+    }
+
+    [Fact]
     public void TrySend_RefusesOverlongLink()
     {
         string link = "nodex://add?node=1999&host=" + new string('a', DeepLinkForwarder.MaxLinkLength);

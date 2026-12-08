@@ -18,8 +18,23 @@ public static class DeepLinkForwarder
     /// <summary>Longest link accepted over the pipe; anything longer is ignored.</summary>
     public const int MaxLinkLength = 2048;
 
-    /// <summary>Per-user pipe name for the desktop app.</summary>
+    /// <summary>Per-user pipe name for the desktop app (the main profile).</summary>
     public static string DefaultPipeName => "NodeX.UI.Desktop.links." + SafeUserName();
+
+    /// <summary>
+    /// The pipe of one profile (§4.11). The main profile keeps <see cref="DefaultPipeName"/>, so clicked
+    /// <c>nodex://</c> links still reach it; each other profile has its own pipe.
+    /// </summary>
+    public static string PipeNameFor(string? profile) =>
+        NodeX.Core.Settings.AppProfiles.Normalize(profile) == null
+            ? DefaultPipeName
+            : DefaultPipeName + "." + NodeX.Core.Settings.AppProfiles.Key(profile);
+
+    /// <summary>
+    /// Sent instead of a link by a second launch of a profile that is already open: the running copy comes to the
+    /// front and the new process quits, so one profile never registers its node twice.
+    /// </summary>
+    public const string FocusRequest = "nodex-focus";
 
     /// <summary>
     /// Sends <paramref name="link"/> to a running instance. Returns false when no instance answers within
@@ -45,9 +60,11 @@ public static class DeepLinkForwarder
 
     /// <summary>
     /// Listens for forwarded links until <paramref name="cancellationToken"/> is cancelled. Each line that starts
-    /// with <c>nodex://</c> is passed to <paramref name="onLink"/>; anything else is dropped.
+    /// with <c>nodex://</c> is passed to <paramref name="onLink"/>; <see cref="FocusRequest"/> calls
+    /// <paramref name="onFocus"/>; anything else is dropped.
     /// </summary>
-    public static async Task RunServerAsync(string pipeName, Action<string> onLink, CancellationToken cancellationToken)
+    public static async Task RunServerAsync(string pipeName, Action<string> onLink, CancellationToken cancellationToken,
+        Action? onFocus = null)
     {
         ArgumentNullException.ThrowIfNull(onLink);
         while (!cancellationToken.IsCancellationRequested)
@@ -63,6 +80,8 @@ public static class DeepLinkForwarder
                 string? line = await ReadLineAsync(server, readCts.Token).ConfigureAwait(false);
                 if (line != null && line.StartsWith("nodex://", StringComparison.OrdinalIgnoreCase))
                     onLink(line);
+                else if (line == FocusRequest)
+                    onFocus?.Invoke();
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {

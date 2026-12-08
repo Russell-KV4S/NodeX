@@ -187,6 +187,45 @@
                 </StackPanel>
             </Border>
 
+            <!-- RUN ANOTHER NODE (desktop profiles, §4.11) -->
+            <Border Classes="card" IsVisible="{Binding ProfilesSupported}">
+                <StackPanel Spacing="14">
+                    <TextBlock Classes="sectionTitle" Text="Run another node" />
+                    <TextBlock Classes="hint" Margin="0"
+                               Text="Have more than one node? Run NodeX again in its own window as a different node. Each window keeps its own node number, password, favourites and audio devices." />
+                    <TextBlock Text="{Binding CurrentProfileText}" FontSize="{DynamicResource FontSize12}" FontWeight="SemiBold"
+                               Foreground="{DynamicResource CyanAccentBrush}" TextWrapping="Wrap" />
+
+                    <ItemsControl ItemsSource="{Binding OtherProfiles}" IsVisible="{Binding HasOtherProfiles}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ProfileEntry">
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,8">
+                                    <TextBlock Grid.Column="0" Text="{Binding DisplayName}" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                                    <Button Grid.Column="1" Content="Open" Command="{Binding OpenCommand}" MinWidth="80" VerticalContentAlignment="Center"
+                                            HorizontalContentAlignment="Center" CornerRadius="6"
+                                            AutomationProperties.Name="{Binding DisplayName, StringFormat='Open {0}'}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <StackPanel>
+                        <TextBlock Classes="label" Text="Add a node window" />
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBox Grid.Column="0" AutomationProperties.Name="New node window name" Text="{Binding NewProfileName}"
+                                     PlaceholderText="e.g. Node 2" MaxLength="24" />
+                            <Button Grid.Column="1" Content="Add and open" Command="{Binding AddProfileCommand}" Margin="10,0,0,0" VerticalContentAlignment="Center" VerticalAlignment="Stretch"
+                                    HorizontalContentAlignment="Center" CornerRadius="6" />
+                        </Grid>
+                        <CheckBox Content="Also put a shortcut on the desktop" IsChecked="{Binding NewProfileShortcut}"
+                                  IsVisible="{Binding ProfileShortcutsSupported}" Margin="0,6,0,0" />
+                        <TextBlock Classes="hint"
+                                   Text="The new window opens on its own Settings: enter that node's number and password there. Opening a window that is already open just brings it to the front." />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
             <!-- CONNECTING -->
             <Border Classes="card">
                 <StackPanel Spacing="14">
@@ -303,6 +342,18 @@
                         </Grid>
                         <TextBlock Classes="hint"
                                    Text="Press “Choose button”, then press a volume key or a headset button. It then works like the on-screen PTT: hold to talk, or tap to start and tap again to stop if Toggle PTT is on. It works while NodeX is on screen; a volume key used this way no longer changes the volume. Save to keep it." />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,8,0,0">
+                            <TextBox Grid.Column="0" Text="{Binding ManualKeyCode}" PlaceholderText="Or type its key number, e.g. 58"
+                                     TextInputOptions.ContentType="Number" MaxLength="3" MinHeight="44" VerticalContentAlignment="Center"
+                                     AutomationProperties.Name="Phone button key number" />
+                            <Button Grid.Column="1" Content="Use number" Command="{Binding SetManualKeyCommand}"
+                                    MinHeight="44" Padding="12,0" CornerRadius="6" />
+                        </Grid>
+                        <TextBlock Text="{Binding ManualKeyError}" IsVisible="{Binding HasManualKeyError}"
+                                   Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" FontWeight="SemiBold"
+                                   AutomationProperties.LiveSetting="Assertive" />
+                        <TextBlock Classes="hint" TextWrapping="Wrap"
+                                   Text="For a button “Choose button” doesn't pick up: apps such as Button Mapper show its number. NodeX can only use a button the phone passes to it; if it still doesn't work, press it a few times with NodeX on screen and use Send logs, which records the keys NodeX received." />
                     </StackPanel>
 
                     <!-- A keyboard key / USB pedal as PTT (desktop) -->

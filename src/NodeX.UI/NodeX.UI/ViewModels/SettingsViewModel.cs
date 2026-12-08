@@ -183,6 +183,29 @@ public partial class SettingsViewModel : ViewModelBase
         HardwarePttKey = 0;
     }
 
+    /// <summary>The key number typed into "Or enter its key number" (Android).</summary>
+    [ObservableProperty]
+    public partial string ManualKeyCode { get; set; } = "";
+
+    /// <summary>Why the typed key number was refused; empty when fine.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasManualKeyError))]
+    public partial string ManualKeyError { get; set; } = "";
+
+    public bool HasManualKeyError => ManualKeyError.Length > 0;
+
+    [RelayCommand]
+    private void SetManualKey()
+    {
+        string? error = NodeX.Core.HardwarePttMapper.ParseManualAndroidKey(ManualKeyCode, out int code);
+        ManualKeyError = error ?? "";
+        if (error != null) return;
+        AppServices.HardwarePtt.CancelLearn();
+        HardwarePttKey = code;
+        ManualKeyCode = "";
+        NodeX.Core.Diagnostics.DiagnosticLog.Default.Info("ptt", $"phone PTT key typed in by hand: {code}");
+    }
+
     private void OnKeyLearned(int code) => Dispatcher.UIThread.Post(() => HardwarePttKey = code);
 
     private void OnLearningChanged() => Dispatcher.UIThread.Post(() => IsLearningKey = AppServices.HardwarePtt.IsLearning);
@@ -402,6 +425,97 @@ public partial class SettingsViewModel : ViewModelBase
         StatusText = await AppServices.ShareLogsAsync();
     }
 
+    // ----- run another node (desktop profiles, §4.11) -----
+
+    /// <summary>Desktop only: NodeX can run again in another window as a different node.</summary>
+    public bool ProfilesSupported => AppServices.ProfileOpener != null;
+
+    /// <summary>Windows only: a desktop shortcut can be made for a new profile.</summary>
+    public bool ProfileShortcutsSupported => AppServices.ProfileShortcutCreator != null;
+
+    public string CurrentProfileText => $"This window is \"{AppProfiles.DisplayName(AppProfiles.Current)}\".";
+
+    /// <summary>The other profiles on this PC (with "Main" when this window is not the main one).</summary>
+    public ObservableCollection<ProfileEntry> OtherProfiles { get; } = [];
+
+    public bool HasOtherProfiles => OtherProfiles.Count > 0;
+
+    [ObservableProperty]
+    public partial string NewProfileName { get; set; } = "";
+
+    [ObservableProperty]
+    public partial bool NewProfileShortcut { get; set; } = true;
+
+    /// <summary>Re-reads the profile folders; called whenever Settings opens.</summary>
+    public void RefreshProfiles()
+    {
+        OtherProfiles.Clear();
+        if (!ProfilesSupported) return;
+        if (AppProfiles.Current != null) OtherProfiles.Add(new ProfileEntry(null, OpenProfile));
+        foreach (string p in AppProfiles.List())
+        {
+            if (!string.Equals(p, AppProfiles.Current, StringComparison.OrdinalIgnoreCase))
+                OtherProfiles.Add(new ProfileEntry(p, OpenProfile));
+        }
+        if (string.IsNullOrWhiteSpace(NewProfileName)) NewProfileName = AppProfiles.SuggestName();
+        OnPropertyChanged(nameof(HasOtherProfiles));
+        OnPropertyChanged(nameof(CurrentProfileText));
+    }
+
+    private void OpenProfile(string? name)
+    {
+        string? error = AppServices.ProfileOpener?.Invoke(name);
+        ErrorText = error ?? "";
+        StatusText = error == null ? $"Opening \"{AppProfiles.DisplayName(name)}\" in its own window." : "";
+    }
+
+    /// <summary>
+    /// Makes a new profile, opens it in its own window (which starts on its own Settings, ready for that node's
+    /// number and password) and, on Windows, puts a shortcut to it on the desktop.
+    /// </summary>
+    [RelayCommand]
+    private void AddProfile()
+    {
+        StatusText = "";
+        if (AppServices.ProfileOpener is not { } opener) return;
+        if (!AppProfiles.IsValidName(NewProfileName, out string? error))
+        {
+            ErrorText = error!;
+            return;
+        }
+        if (AppProfiles.Exists(NewProfileName))
+        {
+            ErrorText = $"\"{AppProfiles.Normalize(NewProfileName)}\" already exists; use its Open button.";
+            return;
+        }
+        if (AppProfiles.List().Count >= AppProfiles.MaxProfiles)
+        {
+            ErrorText = $"NodeX offers up to {AppProfiles.MaxProfiles} extra nodes.";
+            return;
+        }
+
+        string name;
+        try { name = AppProfiles.Create(NewProfileName); }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+        {
+            ErrorText = "Could not create it: " + ex.Message;
+            return;
+        }
+
+        string? shortcutError = NewProfileShortcut ? AppServices.ProfileShortcutCreator?.Invoke(name) : null;
+        string? openError = opener(name);
+        NewProfileName = "";
+        RefreshProfiles();
+
+        ErrorText = openError ?? shortcutError ?? "";
+        StatusText = openError != null
+            ? ""
+            : $"\"{name}\" is opening in its own window. Enter that node's number and password there."
+              + (NewProfileShortcut && ProfileShortcutsSupported && shortcutError == null
+                  ? $" Next time, use \"NodeX - {name}\" on your desktop."
+                  : "");
+    }
+
     // ----- appearance -----
 
     public bool PermissionsSupported => AppServices.PermissionsRequester != null;
@@ -479,6 +593,9 @@ public partial class SettingsViewModel : ViewModelBase
         OnPropertyChanged(nameof(HardwareKeysSupported));
         OnPropertyChanged(nameof(DesktopKeyPttSupported));
         OnPropertyChanged(nameof(CarTalkSupported));
+        OnPropertyChanged(nameof(ProfilesSupported));
+        OnPropertyChanged(nameof(ProfileShortcutsSupported));
+        RefreshProfiles();
         OnPropertyChanged(nameof(LogSharingSupported));
         OnPropertyChanged(nameof(PermissionsSupported));
         OnPropertyChanged(nameof(AudioHistoryUsageText));
