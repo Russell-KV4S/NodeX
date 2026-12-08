@@ -14,7 +14,7 @@ Rules:
 
 ## Pending
 
-1.44 (code 47), pending Google Play upload (2026-12-06; covers 1.35–1.44; 1.43 only rewords the Support NodeX card, not listed).
+1.45 (code 48), pending Google Play upload (2026-12-07; covers 1.35–1.45; 1.43 only rewords the Support NodeX card, not listed).
 
 ```
 <en-US>
@@ -24,6 +24,7 @@ Callsign and description shown in header, notifications and Android Auto.
 Linked nodes sort recent first (Sort: Recent/Fixed).
 Fixed background-resume layout glitches.
 Uses a plugged-in USB mic or headset as input.
+Phone PTT button can be set by its key number.
 </en-US>
 ```
 

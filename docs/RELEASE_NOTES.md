@@ -1,3 +1,13 @@
+NodeX 1.45 lets you **run two of your own nodes on one PC**, and on Android you can **set the phone PTT button by its key number**.
+
+- **Windows, Linux and macOS: Run another node.** Settings → **Run another node** → **Add and open** creates a second profile (for example "Node 2") with its own node number, password, favourites, audio devices, logs and history, and opens it in its own window. On Windows it also puts a "NodeX - Node 2" shortcut on the desktop. Your existing NodeX is unchanged. Opening a profile that is already running brings its window to the front.
+- **Android: phone PTT button by number.** Under **Phone button for push-to-talk**, if **Choose button** doesn't pick up your button, type its key number (apps such as Button Mapper show it, e.g. 58) and press **Use number**, then Save.
+- **Android: button logging.** NodeX now records the buttons it receives in its log. If a button still doesn't work, press it a few times with NodeX on screen, then use **Send logs**. Keys that type letters or numbers are never logged.
+
+Automated builds, 971 Core tests and 71 headless UI tests pass. **Not yet tried: two nodes registered at once with audio in both windows, or the key-number entry on a phone.**
+
+**From 1.44**
+
 NodeX 1.44 adds **USB microphone** support on Android and a **push-to-talk key** on desktop.
 
 - **Android:** if a USB microphone or USB headset is plugged in, NodeX asks Android to record from it, and phone mode now prefers a USB headset over the earpiece. Speaker mode is the most reliable with a plain USB mic. A USB-C headset's call or play/pause button already worked as push-to-talk.

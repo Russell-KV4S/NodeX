@@ -228,7 +228,9 @@ public class PttButtonTests
     public void TypedInKey_WorksAsPtt()
     {
         HardwarePttMapper.ParseManualAndroidKey("58", out int code);
-        var (m, presses) = Create(code);
+        var m = new HardwarePttMapper { MappedKey = code };
+        var presses = new List<bool>();
+        m.Pressed += presses.Add;
 
         Assert.True(m.OnKey(58, down: true, isRepeat: false));
         Assert.True(m.OnKey(58, down: false, isRepeat: false));
