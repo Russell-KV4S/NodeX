@@ -1,5 +1,9 @@
 # Change log
 
+## 2026-12-08: 1.46 / code 49
+
+- **Echo test (all platforms):** Settings → Push-to-talk and audio → **Start echo test**. Talk, stop talking, and NodeX plays your voice back on this device, processed the way a transmission is (mic gain, clean-up, noise reduction, µ-law), using the settings on screen even before Save. Strictly local: the echo test has no connection to any link, session or PTT, nothing is sent to a node and nothing is saved. Keying PTT (any source) stops it first and gives the microphone to the transmission. Gives up after 15 s without speech; records at most 30 s. Owner request. **Validation:** 984 Core (13 new) and 74 UI (3 new) tests pass, 0 warnings; Settings block checked in headless renders (Dark, Light 1.5×, High contrast). **Not heard on any real device yet**, and speech detection thresholds are untuned against a real microphone.
+
 ## 2026-12-07: 1.45 / code 48
 
 - **Phone PTT button by number (Android):** under "Phone button for push-to-talk" you can now type the button's key number (as apps such as Button Mapper show it, e.g. 58 for ALT_RIGHT) and press **Use number**, for buttons "Choose button" doesn't pick up. Home, Back, Power, Menu and App switch are refused. Asked for by a user (Matt WZ2I, MAXo phone whose PTT key Button Mapper sees as ALT_RIGHT 58 but NodeX and QSO1 don't). **Key logging:** every non-typing key NodeX receives is now written to the diagnostic log (`[key] down 58 Alt right scan=... device=...`), so Send logs shows whether the phone delivers a button to NodeX at all. Characters are never logged. If the phone keeps the key to itself (likely when "Choose button" sees nothing), typing the number won't help either; that would need an Accessibility service, not built. **Validation:** 971 Core (14 new) and 71 UI tests pass; solution and Android head build with 0 warnings. Not tried on a phone; the Settings box was not looked at.

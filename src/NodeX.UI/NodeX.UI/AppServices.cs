@@ -87,6 +87,23 @@ public static class AppServices
         }
     }
 
+    private static EchoTest? _echoTest;
+
+    /// <summary>
+    /// Local microphone echo test (Settings → Audio). Never transmits: it only has the audio device factory, and it
+    /// stops itself whenever a link is about to key (<see cref="TransmitPolicy.KeyStarting"/>).
+    /// </summary>
+    public static EchoTest EchoTest
+    {
+        get
+        {
+            lock (Gate)
+            {
+                return _echoTest ??= new EchoTest(() => new NullAudioDeviceService());
+            }
+        }
+    }
+
     /// <summary>Shares or reveals a saved WAV clip file (Android share sheet; desktop file manager).</summary>
     public static Func<string, string, Task>? AudioFileSharer { get; set; }
 
@@ -296,6 +313,11 @@ public static class AppServices
             _audioHistory = new AudioHistoryStore(Path.Combine(JsonFileSettingsStore.DefaultDirectory, "history"));
             _audioHistory.Load();
             _audioPlayer = new AudioClipPlayer(audioFactory, () => _runtime.LiveRxGain, () => _runtime.LiveRxAutoLevel);
+            // Local only: the echo test gets the audio factory and nothing else of the runtime, and lets go of the
+            // microphone the instant any link is about to key.
+            var runtime = _runtime;
+            _echoTest = new EchoTest(audioFactory, () => runtime.Links.Any(l => l.Ptt.IsPttActive));
+            runtime.Transmit.KeyStarting += _echoTest.CancelForTransmit;
             _audioRecorder = new AudioClipRecorder(
                 _audioHistory,
                 () => _runtime.Config.Settings.SaveAudioHistory,
@@ -356,16 +378,18 @@ public static class AppServices
         NodeRuntime? runtime;
         AudioClipRecorder? recorder;
         AudioClipPlayer? player;
+        EchoTest? echo;
         NodeX.Core.Cast.CastSessionManager? cast;
         lock (Gate)
         {
             runtime = _runtime;
             recorder = _audioRecorder;
             player = _audioPlayer;
+            echo = _echoTest;
             cast = _cast;
         }
         var ble = _blePtt;
-        if (runtime == null && ble == null && recorder == null && player == null && cast == null) return;
+        if (runtime == null && ble == null && recorder == null && player == null && cast == null && echo == null) return;
 
         try
         {
@@ -373,6 +397,7 @@ public static class AppServices
             Task.Run(() => Task.WhenAll(
                 cast?.DisposeAsync().AsTask() ?? Task.CompletedTask,
                 player?.DisposeAsync().AsTask() ?? Task.CompletedTask,
+                echo?.DisposeAsync().AsTask() ?? Task.CompletedTask,
                 runtime?.DisposeAsync().AsTask() ?? Task.CompletedTask,
                 ble?.DisposeAsync().AsTask() ?? Task.CompletedTask)).Wait(timeout);
         }

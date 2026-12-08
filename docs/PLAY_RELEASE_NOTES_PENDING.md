@@ -14,7 +14,7 @@ Rules:
 
 ## Pending
 
-1.45 (code 48), pending Google Play upload (2026-12-07; covers 1.35–1.45; 1.43 only rewords the Support NodeX card, not listed).
+1.46 (code 49), pending Google Play upload (2026-12-08; covers 1.35–1.46; 1.43 only rewords the Support NodeX card, not listed).
 
 ```
 <en-US>
@@ -25,6 +25,7 @@ Linked nodes sort recent first (Sort: Recent/Fixed).
 Fixed background-resume layout glitches.
 Uses a plugged-in USB mic or headset as input.
 Phone PTT button can be set by its key number.
+Echo test in Settings: hear your own voice played back.
 </en-US>
 ```
 

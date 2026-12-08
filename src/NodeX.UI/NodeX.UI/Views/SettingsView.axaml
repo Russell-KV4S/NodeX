@@ -469,6 +469,25 @@
                         <CheckBox Content="Extra speaker boost (Android LoudnessEnhancer)" IsChecked="{Binding RxLoudnessBoost}" />
                         <TextBlock Classes="hint" Text="Adds extra native volume boost on Android when the phone speaker is still too quiet at full volume." />
                     </StackPanel>
+
+                    <!-- Echo test: local only, never transmits -->
+                    <StackPanel Spacing="6">
+                        <TextBlock Classes="label" Text="Echo test" />
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                            <Button Grid.Column="0" Content="{Binding EchoTestButtonText}" Command="{Binding ToggleEchoTestCommand}"
+                                    MinHeight="44" MinWidth="150" Padding="12,0" CornerRadius="6"
+                                    VerticalContentAlignment="Center" HorizontalContentAlignment="Center"
+                                    AutomationProperties.Name="Echo test" />
+                            <ProgressBar Grid.Column="1" Minimum="0" Maximum="1" Value="{Binding EchoTestLevel}"
+                                         IsVisible="{Binding IsEchoTestRunning}" VerticalAlignment="Center" MinHeight="8"
+                                         AutomationProperties.Name="Echo test microphone level" />
+                        </Grid>
+                        <TextBlock Text="{Binding EchoTestStatus}" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   AutomationProperties.LiveSetting="Polite" />
+                        <TextBlock Classes="hint" TextWrapping="Wrap"
+                                   Text="Hear yourself the way the node would. Press Start, talk, then stop talking: NodeX plays it back on this device. Nothing is sent to any node, and nothing is saved. It uses the settings above, saved or not, so you can try a change before saving. Keying PTT stops the test." />
+                    </StackPanel>
                 </StackPanel>
             </Border>
 

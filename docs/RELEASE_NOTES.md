@@ -1,3 +1,14 @@
+NodeX 1.46 adds an **echo test**, so you can hear how you sound before you talk on a node.
+
+- **Settings → Push-to-talk and audio → Start echo test.** Talk, then stop talking: about a second and a half later NodeX plays your voice back on this device.
+- It uses your microphone gain, voice clean-up and noise reduction, including changes you haven't saved yet, so you can try a setting and compare.
+- **It never transmits.** Nothing is sent to any node and nothing is saved. Pressing PTT stops the test straight away.
+- It stops listening after 15 seconds if it hears nothing, and records at most 30 seconds.
+
+Automated builds, 984 Core tests and 74 headless UI tests pass. **The echo test has not yet been tried on a phone or PC with a real microphone.**
+
+**From 1.45**
+
 NodeX 1.45 lets you **run two of your own nodes on one PC**, and on Android you can **set the phone PTT button by its key number**.
 
 - **Windows, Linux and macOS: Run another node.** Settings → **Run another node** → **Add and open** creates a second profile (for example "Node 2") with its own node number, password, favourites, audio devices, logs and history, and opens it in its own window. On Windows it also puts a "NodeX - Node 2" shortcut on the desktop. Your existing NodeX is unchanged. Opening a profile that is already running brings its window to the front.

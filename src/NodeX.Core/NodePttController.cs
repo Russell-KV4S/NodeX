@@ -218,6 +218,9 @@ public sealed class NodePttController : IAsyncDisposable, IDisposable
                     WarningLogged?.Invoke("Not transmitting. The link is not connected yet.");
                     return;
                 }
+
+                // Before the key: whatever else holds the microphone (the local echo test) lets go of it now.
+                if (!IsPttActive) _policy?.NotifyKeyStarting();
             }
 
             lock (_stateLock)

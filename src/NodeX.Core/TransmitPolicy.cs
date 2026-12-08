@@ -51,6 +51,24 @@ public sealed class TransmitPolicy
     /// <summary>Raised (on any thread) when <see cref="Block"/> may have changed.</summary>
     public event Action? Changed;
 
+    /// <summary>
+    /// Raised synchronously by a link's PTT controller just before it keys up (after every check passed), so anything
+    /// else holding the microphone, such as the local echo test (<see cref="Audio.EchoTest"/>), lets go of it before
+    /// the link opens it. Handlers must be quick; an exception in one never stops the key.
+    /// </summary>
+    public event Action? KeyStarting;
+
+    /// <summary>Raises <see cref="KeyStarting"/>; never throws.</summary>
+    public void NotifyKeyStarting()
+    {
+        var handlers = KeyStarting;
+        if (handlers == null) return;
+        foreach (Action handler in handlers.GetInvocationList().Cast<Action>())
+        {
+            try { handler(); } catch (Exception) { }
+        }
+    }
+
     private void Update(ref bool field, bool value)
     {
         lock (_gate)

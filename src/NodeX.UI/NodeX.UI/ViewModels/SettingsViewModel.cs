@@ -361,6 +361,80 @@ public partial class SettingsViewModel : ViewModelBase
     /// <summary>True on Android where native extra speaker boost (<c>LoudnessEnhancer</c>) is available.</summary>
     public bool RxLoudnessBoostSupported => AppServices.RxLoudnessBoostSupported;
 
+    // ----- echo test (local only: never transmits) -----
+
+    private bool _echoHooked;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(EchoTestButtonText))]
+    public partial bool IsEchoTestRunning { get; set; }
+
+    [ObservableProperty]
+    public partial string EchoTestStatus { get; set; } = "";
+
+    [ObservableProperty]
+    public partial double EchoTestLevel { get; set; }
+
+    public string EchoTestButtonText => IsEchoTestRunning ? "Stop" : "Start echo test";
+
+    /// <summary>The audio settings on screen (saved or not), so a change can be heard before it is saved.</summary>
+    public NodeX.Core.Audio.EchoTestSettings CurrentEchoSettings() => new(
+        MicGain: (float)MicGain,
+        MicProcessing: MicProcessing,
+        TxAutoLevel: TxAutoLevel,
+        NoiseReduction: NodeX.Core.Audio.MicNoiseReductionPolicy.Sanitize((NodeX.Core.Audio.MicNoiseReductionMode)MicNoiseReductionIndex),
+        RxGain: (float)RxGain,
+        RxAutoLevel: RxAutoLevel);
+
+    [RelayCommand]
+    private async Task ToggleEchoTestAsync()
+    {
+        var echo = AppServices.EchoTest;
+        if (!_echoHooked)
+        {
+            echo.StateChanged += OnEchoTestChanged;
+            _echoHooked = true;
+        }
+
+        if (echo.IsRunning)
+        {
+            await echo.StopAsync();
+            return;
+        }
+
+        if (AppServices.IsInitialized && AppServices.Runtime.Transmit.Block == NodeX.Core.TransmitBlock.MicrophoneDenied)
+        {
+            EchoTestStatus = "NodeX isn't allowed to use the microphone. Allow it, then try again.";
+            AppServices.MicrophonePermissionRequester?.Invoke();
+            return;
+        }
+
+        echo.Start(CurrentEchoSettings());
+        OnEchoTestChanged();
+    }
+
+    /// <summary>Stops a running echo test (Settings closing).</summary>
+    public void StopEchoTest()
+    {
+        if (_echoHooked && AppServices.EchoTest.IsRunning) _ = AppServices.EchoTest.StopAsync();
+    }
+
+    private void OnEchoTestChanged() => Dispatcher.UIThread.Post(() =>
+    {
+        var echo = AppServices.EchoTest;
+        IsEchoTestRunning = echo.IsRunning;
+        EchoTestLevel = echo.State is NodeX.Core.Audio.EchoTestState.Listening or NodeX.Core.Audio.EchoTestState.Recording
+            ? echo.InputLevel : 0;
+        EchoTestStatus = echo.State switch
+        {
+            NodeX.Core.Audio.EchoTestState.Listening => "Listening… say something.",
+            NodeX.Core.Audio.EchoTestState.Recording => "Recording… stop talking to hear it back.",
+            NodeX.Core.Audio.EchoTestState.PlayingBack => $"Playing back ({echo.LastRecordingLength.TotalSeconds:0.0} s)…",
+            _ => echo.LastMessage.Length > 0 ? echo.LastMessage
+                 : echo.LastRecordingLength > TimeSpan.Zero ? "Done. Change a setting and try again to compare." : ""
+        };
+    });
+
     // ----- microphone / speaker choice (desktop) -----
 
     /// <summary>Pickers exist only where the head can enumerate devices (desktop).</summary>
@@ -732,6 +806,7 @@ public partial class SettingsViewModel : ViewModelBase
     private async Task SaveAsync()
     {
         if (AppServices.BlePtt.IsLearning) AppServices.BlePtt.CancelLearn();   // a half-finished setup is discarded
+        StopEchoTest();
         StatusText = "";
         if (!TryBuild(out var settings, out var issues))
         {
@@ -768,6 +843,7 @@ public partial class SettingsViewModel : ViewModelBase
     {
         AppServices.HardwarePtt.CancelLearn();
         AppServices.BlePtt.CancelLearn();
+        StopEchoTest();
         ErrorText = "";
         StatusText = "";
         Cancelled?.Invoke();
