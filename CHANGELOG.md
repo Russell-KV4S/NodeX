@@ -1,5 +1,9 @@
 # Change log
 
+## 2026-12-08: 1.47 / code 50
+
+- **Update prompt buttons no longer cut off (Android):** in Settings → App updates, the "Disconnect N linked nodes now to download and install…" prompt showed its red button as "Disconnect & upda" on a phone because Cancel took half the row (owner's screenshot on 1.46). The two buttons are now stacked full width (red **Disconnect & update** on top, **Cancel** below) and the label wraps if it still doesn't fit; Check for updates / Download and install / Cancel update are 44 px tall with centred text. **Validation:** new headless test `DisconnectAndUpdate_LabelIsNeverCutOff` (360×780 Dark and Light 1.5×, 420×860, 1050×760 High contrast) checks nothing is clipped, screenshots looked at; 984 Core and 78 UI tests pass, 0 warnings. Not looked at on the phone.
+
 ## 2026-12-08: 1.46 / code 49
 
 - **Echo test (all platforms):** Settings → Push-to-talk and audio → **Start echo test**. Talk, stop talking, and NodeX plays your voice back on this device, processed the way a transmission is (mic gain, clean-up, noise reduction, µ-law), using the settings on screen even before Save. Strictly local: the echo test has no connection to any link, session or PTT, nothing is sent to a node and nothing is saved. Keying PTT (any source) stops it first and gives the microphone to the transmission. Gives up after 15 s without speech; records at most 30 s. Owner request. **Validation:** 984 Core (13 new) and 74 UI (3 new) tests pass, 0 warnings; Settings block checked in headless renders (Dark, Light 1.5×, High contrast). **Not heard on any real device yet**, and speech detection thresholds are untuned against a real microphone.

@@ -130,9 +130,11 @@
                                Foreground="{DynamicResource TextPrimaryBrush}" AutomationProperties.LiveSetting="Polite" />
                     <ProgressBar Minimum="0" Maximum="100" Value="{Binding Updates.Progress}"
                                  IsVisible="{Binding Updates.IsBusy}" />
-                    <Button Content="Check for updates" Command="{Binding Updates.CheckCommand}" IsEnabled="{Binding Updates.IsIdle}" />
+                    <Button Content="Check for updates" Command="{Binding Updates.CheckCommand}" IsEnabled="{Binding Updates.IsIdle}"
+                            MinHeight="44" VerticalContentAlignment="Center" />
                     <Button Content="Download and install" Command="{Binding Updates.InstallCommand}"
-                            IsVisible="{Binding Updates.HasUpdate}" IsEnabled="{Binding Updates.IsIdle}" />
+                            IsVisible="{Binding Updates.HasUpdate}" IsEnabled="{Binding Updates.IsIdle}"
+                            MinHeight="44" VerticalContentAlignment="Center" />
                     <Border IsVisible="{Binding Updates.IsConfirmingDisconnect}"
                             Background="{DynamicResource WarningBackgroundBrush}"
                             BorderBrush="{DynamicResource AmberAccentBrush}" BorderThickness="1"
@@ -141,18 +143,26 @@
                             <TextBlock Text="{Binding Updates.DisconnectPromptText}" TextWrapping="Wrap"
                                        FontSize="{DynamicResource FontSize13}" FontWeight="SemiBold"
                                        Foreground="{DynamicResource WarningTextBrush}" AutomationProperties.LiveSetting="Polite" />
-                            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                                <Button Grid.Column="0" Content="Cancel" Command="{Binding Updates.CancelDisconnectPromptCommand}"
+                            <!-- Stacked, full width: side by side the red label was cut off on a phone ("Disconnect & upda", 2026-12-08). -->
+                            <StackPanel Spacing="8">
+                                <Button Command="{Binding Updates.DisconnectAndInstallCommand}"
                                         HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                                        Padding="10,8" CornerRadius="6" />
-                                <Button Grid.Column="1" Content="Disconnect &amp; update" Command="{Binding Updates.DisconnectAndInstallCommand}"
-                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                        VerticalContentAlignment="Center" MinHeight="44"
                                         Background="{DynamicResource DangerButtonBrush}" Foreground="#FFFFFF"
-                                        FontWeight="Bold" Padding="10,8" CornerRadius="6" />
-                            </Grid>
+                                        Padding="10,8" CornerRadius="6"
+                                        AutomationProperties.Name="Disconnect and update">
+                                    <TextBlock Text="Disconnect &amp; update" TextWrapping="Wrap" TextAlignment="Center"
+                                               FontWeight="Bold" Foreground="#FFFFFF" />
+                                </Button>
+                                <Button Content="Cancel" Command="{Binding Updates.CancelDisconnectPromptCommand}"
+                                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                        VerticalContentAlignment="Center" MinHeight="44"
+                                        Padding="10,8" CornerRadius="6" />
+                            </StackPanel>
                         </StackPanel>
                     </Border>
-                    <Button Content="Cancel update" Command="{Binding Updates.CancelCommand}" IsVisible="{Binding Updates.IsBusy}" />
+                    <Button Content="Cancel update" Command="{Binding Updates.CancelCommand}" IsVisible="{Binding Updates.IsBusy}"
+                            MinHeight="44" VerticalContentAlignment="Center" />
                 </StackPanel>
             </Border>
 

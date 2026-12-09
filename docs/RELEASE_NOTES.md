@@ -1,3 +1,11 @@
+NodeX 1.47 fixes the **update prompt** in Settings → App updates on phones.
+
+- When you update while nodes are linked, the red **Disconnect & update** button was cut off ("Disconnect & upda"). The buttons are now one above the other, full width, so the whole label shows, with **Cancel** below it.
+
+Automated builds, 984 Core tests and 78 headless UI tests pass. **Not yet looked at on a phone.**
+
+**From 1.46**
+
 NodeX 1.46 adds an **echo test**, so you can hear how you sound before you talk on a node.
 
 - **Settings → Push-to-talk and audio → Start echo test.** Talk, then stop talking: about a second and a half later NodeX plays your voice back on this device.
