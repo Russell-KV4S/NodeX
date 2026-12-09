@@ -14,7 +14,7 @@ Rules:
 
 ## Pending
 
-1.47 (code 50), pending Google Play upload (2026-12-08; covers 1.35–1.47; 1.47 only fixes the sideload-only update prompt, not listed; 1.43 only rewords the Support NodeX card, not listed).
+1.48 (code 51), pending Google Play upload (2026-12-09; covers 1.35–1.48; 1.48 is desktop-only; 1.47 only fixes the sideload-only update prompt, not listed; 1.43 only rewords the Support NodeX card, not listed).
 
 ```
 <en-US>

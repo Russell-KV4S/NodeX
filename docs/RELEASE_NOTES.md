@@ -1,3 +1,12 @@
+NodeX 1.48 makes the **desktop app remember its window**.
+
+- On Windows, Linux and macOS, NodeX now reopens with the window where you left it, the same size, and maximized if it was. Each "Run another node" window remembers its own spot.
+- If you unplug the monitor it was on, it opens centred on your main screen instead.
+
+Automated builds, 984 Core tests and 78 headless UI tests pass. **Not yet tried on a Mac or Linux PC.** (Wayland on Linux usually ignores window positions, so there only the size comes back.)
+
+**From 1.47**
+
 NodeX 1.47 fixes the **update prompt** in Settings → App updates on phones.
 
 - When you update while nodes are linked, the red **Disconnect & update** button was cut off ("Disconnect & upda"). The buttons are now one above the other, full width, so the whole label shows, with **Cancel** below it.

@@ -46,7 +46,9 @@ public partial class App : Application
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = new MainWindow { DataContext = viewModel };
+            var mainWindow = new MainWindow { DataContext = viewModel };
+            WindowPlacement.Attach(mainWindow);
+            desktop.MainWindow = mainWindow;
 
             // Unkey, hang up and stop registering before the process goes away.
             desktop.Exit += (_, _) =>

@@ -1,5 +1,9 @@
 # Change log
 
+## 2026-12-09: 1.48 / code 51
+
+- **Desktop remembers the window (Windows, Linux, macOS):** NodeX reopens where you left it: position, size and maximized state are saved when the window closes (per profile, so "Run another node" windows each keep their own) in `window.json` next to `settings.json`. Closing while maximized restores maximized and keeps the earlier normal size for un-maximizing. If the saved spot is on a monitor that is no longer connected, the window opens centred on the main screen. Owner request. **Validation:** 984 Core and 78 UI tests pass, 0 warnings. **Not moved and reopened by hand**, and not tried on a Mac or Linux (Wayland compositors usually ignore a requested position, so there only size and maximized should return).
+
 ## 2026-12-08: 1.47 / code 50
 
 - **Update prompt buttons no longer cut off (Android):** in Settings → App updates, the "Disconnect N linked nodes now to download and install…" prompt showed its red button as "Disconnect & upda" on a phone because Cancel took half the row (owner's screenshot on 1.46). The two buttons are now stacked full width (red **Disconnect & update** on top, **Cancel** below) and the label wraps if it still doesn't fit; Check for updates / Download and install / Cancel update are 44 px tall with centred text. **Validation:** new headless test `DisconnectAndUpdate_LabelIsNeverCutOff` (360×780 Dark and Light 1.5×, 420×860, 1050×760 High contrast) checks nothing is clipped, screenshots looked at; 984 Core and 78 UI tests pass, 0 warnings. Not looked at on the phone.
