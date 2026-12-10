@@ -3,7 +3,7 @@
 Changes that have shipped on GitHub but **not yet on Google Play**. When the next Play release is made, paste the
 block below into Play Console's release notes, then move the entry under "Play releases" and empty "Pending".
 
-**Last Play release:** 1.34 (code 37), closed Alpha (sent for review), 2026-11-22.
+**Last Play release:** 1.48 (code 51), closed Alpha (sent for review), 2026-12-09.
 **Bundle to upload next** is `NodeX-android-play.aab` from the latest GitHub release.
 
 Rules:
@@ -14,7 +14,20 @@ Rules:
 
 ## Pending
 
-1.48 (code 51), pending Google Play upload (2026-12-09; covers 1.35–1.48; 1.48 is desktop-only; 1.47 only fixes the sideload-only update prompt, not listed; 1.43 only rewords the Support NodeX card, not listed).
+1.49 (code 52), pending Google Play upload (2026-12-09).
+
+```
+<en-US>
+Favorites change color when their node is in use.
+Pick your own colors for favorites and for each theme (Settings, Appearance).
+</en-US>
+```
+
+## Play releases
+
+- 1.48 (code 51), 2026-12-09, closed Alpha only (sent for review; covers 1.35-1.48). Notes sent:
+
+1.48 (code 51),  (2026-12-09; covers 1.35–1.48; 1.48 is desktop-only; 1.47 only fixes the sideload-only update prompt, not listed; 1.43 only rewords the Support NodeX card, not listed).
 
 ```
 <en-US>
@@ -28,8 +41,6 @@ Phone PTT button can be set by its key number.
 Echo test in Settings: hear your own voice played back.
 </en-US>
 ```
-
-## Play releases
 
 - 1.34 (code 37), 2026-11-22, closed Alpha only (sent for review; restarted the 1.33 review; Wi-Fi feature warning gone, nothing to ignore). Notes sent:
 

@@ -12,6 +12,15 @@ public sealed record NodeSettings
     /// <summary>Text size multiplier, from 1.0 through 1.5.</summary>
     public double TextScale { get; init; } = 1.0;
 
+    /// <summary>The user's own colours, per theme (see <see cref="ThemeColorSlots"/>).</summary>
+    public Dictionary<string, string> ThemeColors { get; init; } = [];
+
+    /// <summary>Colour of favourite buttons (see <see cref="FavoriteColors"/>).</summary>
+    public string FavoriteColor { get; init; } = FavoriteColors.Theme;
+
+    /// <summary>Colour of a favourite whose node is in use.</summary>
+    public string FavoriteActiveColor { get; init; } = FavoriteColors.DefaultActive;
+
     /// <summary>Your AllStarLink node number (from the allstarlink.org portal).</summary>
     public string NodeNumber { get; init; } = "";
 

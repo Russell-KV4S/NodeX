@@ -243,22 +243,99 @@ public static class Appearance
             ? (systemVariant == PlatformThemeVariant.Light ? AppThemes.Light : AppThemes.Dark)
             : AppThemes.IsValid(theme) ? theme! : AppThemes.Dark;
 
+    private static Palette PaletteFor(string effectiveTheme) => effectiveTheme switch
+    {
+        AppThemes.Light => LightPalette,
+        AppThemes.HighContrast => HighContrastPalette,
+        AppThemes.Amoled => AmoledPalette,
+        AppThemes.Nord => NordPalette,
+        AppThemes.Terminal => TerminalPalette,
+        AppThemes.Sepia => SepiaPalette,
+        _ => DarkPalette
+    };
+
+    /// <summary>The theme's own colour for a slot of <see cref="ThemeColorSlots"/>.</summary>
+    public static string ThemeColor(string effectiveTheme, string slot) => SlotColor(PaletteFor(effectiveTheme), slot);
+
+    private static string SlotColor(Palette p, string slot) => slot switch
+    {
+        ThemeColorSlots.Background => p.ConsoleBackground,
+        ThemeColorSlots.Cards => p.CardBackground,
+        ThemeColorSlots.Header => p.HeaderBackground,
+        ThemeColorSlots.Text => p.TextPrimary,
+        ThemeColorSlots.SecondaryText => p.TextSecondary,
+        ThemeColorSlots.Accent => p.CyanAccent,
+        _ => p.SelectedBackground
+    };
+
+    private static string? Custom(NodeSettings s, string theme, string slot) =>
+        s.ThemeColors != null && s.ThemeColors.TryGetValue(ThemeColorSlots.Key(theme, slot), out string? hex)
+        && ThemeColorSlots.IsHex(hex) ? hex : null;
+
+    private static Palette Customised(Palette p, string theme, NodeSettings s)
+    {
+        string text = Custom(s, theme, ThemeColorSlots.Text) ?? p.TextPrimary;
+        string? secondary = Custom(s, theme, ThemeColorSlots.SecondaryText);
+        return p with
+        {
+            ConsoleBackground = Custom(s, theme, ThemeColorSlots.Background) ?? p.ConsoleBackground,
+            CardBackground = Custom(s, theme, ThemeColorSlots.Cards) ?? p.CardBackground,
+            HeaderBackground = Custom(s, theme, ThemeColorSlots.Header) ?? p.HeaderBackground,
+            TextPrimary = text,
+            StatusText = Custom(s, theme, ThemeColorSlots.Text) ?? p.StatusText,
+            TextSecondary = secondary ?? p.TextSecondary,
+            TextMuted = secondary ?? p.TextMuted,
+            CyanAccent = Custom(s, theme, ThemeColorSlots.Accent) ?? p.CyanAccent,
+            SelectedBackground = Custom(s, theme, ThemeColorSlots.Buttons) ?? p.SelectedBackground
+        };
+    }
+
+    /// <summary>
+    /// Why the user's own colours would be hard to read, or null. Only pairs the user changed are judged, and the
+    /// bar is a 3:1 contrast ratio, so nobody can save themselves into an invisible Settings screen.
+    /// </summary>
+    public static string? ReadabilityProblem(NodeSettings settings)
+    {
+        (string Slot, string Label)[] inks =
+            [(ThemeColorSlots.Text, "Main text"), (ThemeColorSlots.SecondaryText, "Secondary text"), (ThemeColorSlots.Accent, "Accent")];
+        (string Slot, string Label)[] papers =
+            [(ThemeColorSlots.Background, "the background"), (ThemeColorSlots.Cards, "the cards"),
+             (ThemeColorSlots.Header, "the header"), (ThemeColorSlots.Buttons, "soft buttons")];
+
+        foreach (string theme in AppThemes.All)
+        {
+            if (theme == AppThemes.System) continue;
+            var palette = Customised(PaletteFor(theme), theme, settings);
+            foreach (var ink in inks)
+                foreach (var paper in papers)
+                {
+                    if (Custom(settings, theme, ink.Slot) == null && Custom(settings, theme, paper.Slot) == null) continue;
+                    if (Contrast(SlotColor(palette, ink.Slot), SlotColor(palette, paper.Slot)) < 3)
+                        return $"{theme} theme: {ink.Label} would be too hard to read on {paper.Label}. Choose colors further apart.";
+                }
+        }
+        return null;
+    }
+
+    private static double Contrast(string a, string b)
+    {
+        static double Luminance(string hex)
+        {
+            var c = Color.Parse(hex);
+            static double Linear(byte v) => v / 255.0 <= 0.04045 ? v / 255.0 / 12.92 : Math.Pow((v / 255.0 + 0.055) / 1.055, 2.4);
+            return 0.2126 * Linear(c.R) + 0.7152 * Linear(c.G) + 0.0722 * Linear(c.B);
+        }
+        double x = Luminance(a), y = Luminance(b);
+        return (Math.Max(x, y) + 0.05) / (Math.Min(x, y) + 0.05);
+    }
+
     public static void Apply(Application app, NodeSettings settings, PlatformThemeVariant? systemVariantOverride = null)
     {
         PlatformThemeVariant? systemVariant = systemVariantOverride
             ?? app.PlatformSettings?.GetColorValues().ThemeVariant;
 
         string effective = ResolveEffectiveTheme(settings.Theme, systemVariant);
-        Palette palette = effective switch
-        {
-            AppThemes.Light => LightPalette,
-            AppThemes.HighContrast => HighContrastPalette,
-            AppThemes.Amoled => AmoledPalette,
-            AppThemes.Nord => NordPalette,
-            AppThemes.Terminal => TerminalPalette,
-            AppThemes.Sepia => SepiaPalette,
-            _ => DarkPalette
-        };
+        Palette palette = Customised(PaletteFor(effective), effective, settings);
 
         app.RequestedThemeVariant = palette.IsLight ? ThemeVariant.Light : ThemeVariant.Dark;
 
@@ -287,6 +364,14 @@ public static class Appearance
         SetBrush(app, "TransmitFillBrush", palette.TransmitFill);
         SetBrush(app, "PrivateBackgroundBrush", palette.PrivateBackground);
         SetBrush(app, "PrivateBorderBrush", palette.PrivateBorder);
+
+        // Favourite buttons: tints, so the theme's text stays readable on any colour. #AARRGGBB.
+        string? quiet = FavoriteColors.Hex(settings.FavoriteColor);
+        SetBrush(app, "FavoriteBackgroundBrush", quiet == null ? palette.SelectedBackground : "#22" + quiet[1..]);
+        SetBrush(app, "FavoriteBorderBrush", quiet == null ? "#00000000" : "#66" + quiet[1..]);
+        string inUse = FavoriteColors.Hex(settings.FavoriteActiveColor) ?? FavoriteColors.Hex(FavoriteColors.DefaultActive)!;
+        SetBrush(app, "FavoriteActiveBackgroundBrush", "#44" + inUse[1..]);
+        SetBrush(app, "FavoriteActiveBorderBrush", inUse);
 
         double scale = double.IsFinite(settings.TextScale) ? Math.Clamp(settings.TextScale, 1, 1.5) : 1;
         for (int size = 8; size <= 64; size++) app.Resources[$"FontSize{size}"] = size * scale;

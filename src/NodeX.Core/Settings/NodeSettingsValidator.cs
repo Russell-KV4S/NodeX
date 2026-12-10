@@ -46,6 +46,10 @@ public static partial class NodeSettingsValidator
         AutoConnectNodes = CleanAutoConnectNodes(s),
         RegistrationUrl = (s.RegistrationUrl ?? "").Trim(),
         CastAppId = (s.CastAppId ?? "").Trim().ToUpperInvariant(),
+        ThemeColors = ThemeColorSlots.Clean(s.ThemeColors),
+        // A colour name this version does not know falls back quietly; it is only appearance.
+        FavoriteColor = FavoriteColors.FromIndex(FavoriteColors.IndexOf(s.FavoriteColor)),
+        FavoriteActiveColor = FavoriteColors.ActiveFromIndex(FavoriteColors.ActiveIndexOf(s.FavoriteActiveColor)),
         FavoriteNodes = (s.FavoriteNodes ?? [])
             .Select(n => (n ?? "").Trim())
             .Where(n => n.Length > 0)

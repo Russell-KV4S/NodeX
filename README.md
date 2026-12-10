@@ -32,7 +32,7 @@ It is built for a **portable node**: register once, link out to other nodes, and
 - Optional station-ID reminder (it never transmits for you)
 - Full Android edition: GitHub update checks and a verified download/install flow
 - Passwords kept in the platform secret store; no telemetry
-- Dark, Light and High contrast themes (plus Follow system, AMOLED black, Nord, Terminal green, and Sepia), with text size from 100% to 150%
+- Dark, Light and High contrast themes (plus Follow system, AMOLED black, Nord, Terminal green, and Sepia), with text size from 100% to 150% and your own colors per theme
 - Permission explanations in Settings, with Android permission review and a Not now option
 
 ## Connect to multiple nodes at once

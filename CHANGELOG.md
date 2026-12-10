@@ -1,5 +1,10 @@
 # Change log
 
+## 2026-12-09: 1.49 / code 52
+
+- **Favorites show which nodes are in use:** a public favorite whose node is on stats.allstarlink.org's Keyed Nodes list, or is linked to one that is, gets a second color and a dot, held for 3 minutes after it was last seen (`KeyedNodes`). One page request about once a minute, only while the app is in the foreground and there are public favorites; private nodes are not covered. Asked for by a user (Dave).
+- **Colors you can change (Settings → Appearance):** favorite button color and in-use color; and per theme: background, cards, header, main text, secondary text, accent and soft buttons (swatches or `#RRGGBB`). Transmit, receive and warning colors are fixed; Save refuses colors that would be unreadable (under 3:1 contrast). Owner request. **Validation:** 990 Core and 84 headless UI tests pass; the keyed-list reader was checked against the live page. **Not tried in the running app or on a phone.**
+
 ## 2026-12-09: 1.48 / code 51
 
 - **Desktop remembers the window (Windows, Linux, macOS):** NodeX reopens where you left it: position, size and maximized state are saved when the window closes (per profile, so "Run another node" windows each keep their own) in `window.json` next to `settings.json`. Closing while maximized restores maximized and keeps the earlier normal size for un-maximizing. If the saved spot is on a monitor that is no longer connected, the window opens centred on the main screen. Owner request. **Validation:** 984 Core and 78 UI tests pass, 0 warnings. **Not moved and reopened by hand**, and not tried on a Mac or Linux (Wayland compositors usually ignore a requested position, so there only size and maximized should return).

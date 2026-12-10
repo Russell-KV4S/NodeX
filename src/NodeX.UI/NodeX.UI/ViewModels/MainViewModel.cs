@@ -13,14 +13,38 @@ using NodeX.Core.Settings;
 namespace NodeX.UI.ViewModels;
 
 /// <summary>A saved favourite: the node number and its friendly name (empty when none was given).</summary>
-public sealed record FavoriteItem(string Node, string Label, bool IsAutoConnect = false)
+public sealed record FavoriteItem(string Node, string Label, bool IsAutoConnect = false) : System.ComponentModel.INotifyPropertyChanged
 {
+    private bool _isActive;
+
+    public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+
+    /// <summary>The node is in use on the network (see <see cref="NodeX.Core.KeyedNodes"/>). Changed in place so an
+    /// open menu or a drag is not disturbed.</summary>
+    public bool IsActive
+    {
+        get => _isActive;
+        set
+        {
+            if (_isActive == value) return;
+            _isActive = value;
+            PropertyChanged?.Invoke(this, new(nameof(IsActive)));
+            PropertyChanged?.Invoke(this, new(nameof(AutomationName)));
+        }
+    }
+
+    // Activity and listeners are not part of which favourite this is.
+    public bool Equals(FavoriteItem? other) =>
+        other != null && Node == other.Node && Label == other.Label && IsAutoConnect == other.IsAutoConnect;
+    public override int GetHashCode() => HashCode.Combine(Node, Label, IsAutoConnect);
+
     public bool HasLabel => Label.Length > 0;
 
     /// <summary>Main line of the quick-recall button: the name, or the number when there is no name.</summary>
     public string Title => HasLabel ? Label : Node;
 
-    public string AutomationName => HasLabel ? $"Connect to {Label}, node {Node}" : $"Connect to node {Node}";
+    public string AutomationName =>
+        (HasLabel ? $"Connect to {Label}, node {Node}" : $"Connect to node {Node}") + (IsActive ? ", active now" : "");
 
     public string AutoConnectMenuHeader => IsAutoConnect
         ? "Remove auto-connect on startup"
@@ -54,6 +78,8 @@ public partial class MainViewModel : ViewModelBase, IDisposable
 
     private readonly NodeRuntime _runtime;
     private DispatcherTimer? _timer;
+    private DispatcherTimer? _activityTimer;
+    private readonly KeyedNodes? _keyedNodes;
     private bool _wasLinkActive;
 
     /// <summary>
@@ -965,9 +991,12 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     public MainViewModel(
         NodeRuntime runtime,
         NodeDirectory? directory = null,
-        NodeX.Core.Cast.CastSessionManager? castManager = null)
+        NodeX.Core.Cast.CastSessionManager? castManager = null,
+        KeyedNodes? keyedNodes = null)
     {
         _runtime = runtime;
+        // Only the real app asks the stats site; a view model built around another runtime stays offline.
+        _keyedNodes = keyedNodes ?? (ReferenceEquals(runtime, AppServices.Runtime) ? AppServices.KeyedNodes : null);
         _castManager = castManager ?? (ReferenceEquals(runtime, AppServices.Runtime)
             ? AppServices.Cast
             : new NodeX.Core.Cast.CastSessionManager(runtime));
@@ -1108,7 +1137,9 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         {
             _timer.Start();
             _ageTimer?.Start();
+            _activityTimer?.Start();
             RefreshLastHeardAges();   // the screen may have been off for minutes
+            _ = RefreshFavoriteActivityAsync();
             OnUiTimerTick();
         }
         else
@@ -1117,7 +1148,22 @@ public partial class MainViewModel : ViewModelBase, IDisposable
             // 1 s age timer has no reason to keep waking the app in the background either.
             _timer.Stop();
             _ageTimer?.Stop();
+            _activityTimer?.Stop();
         }
+    }
+
+    /// <summary>Marks the favourites that are in use. Does nothing (and asks nothing) with no public favourites.</summary>
+    internal async Task RefreshFavoriteActivityAsync()
+    {
+        if (_keyedNodes == null || FavoriteNodes.Count == 0) return;
+        await _keyedNodes.RefreshAsync();
+        OnUi(MarkActiveFavorites);
+    }
+
+    private void MarkActiveFavorites()
+    {
+        foreach (var item in FavoriteNodes)
+            item.IsActive = _keyedNodes?.IsActive(item.Node) == true;
     }
 
     /// <summary>Starts the runtime (loads settings, registers) and opens Settings on first run.</summary>
@@ -1127,6 +1173,8 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         _timer.Start();
         _ageTimer ??= new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Normal, (_, _) => RefreshLastHeardAges());
         _ageTimer.Start();
+        _activityTimer ??= new DispatcherTimer(TimeSpan.FromSeconds(60), DispatcherPriority.Background, (_, _) => _ = RefreshFavoriteActivityAsync());
+        _activityTimer.Start();
 
         try
         {
@@ -1706,6 +1754,8 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         PrivateFavoriteNodes.Clear();
         foreach (var priv in s.PrivateNodes ?? [])
             PrivateFavoriteNodes.Add(new PrivateFavoriteItem(priv, autoSet.Contains(priv.CanonicalInput)));
+        MarkActiveFavorites();
+        _ = _activityTimer != null ? RefreshFavoriteActivityAsync() : Task.CompletedTask;
         OnPropertyChanged(nameof(HasFavorites));
         OnPropertyChanged(nameof(HasPrivateFavorites));
         OnPropertyChanged(nameof(HasAnyFavorites));

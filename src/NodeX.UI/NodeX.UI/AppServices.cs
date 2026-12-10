@@ -285,6 +285,9 @@ public static class AppServices
     /// <summary>Searches the public AllStarLink node list (one shared instance: it caches and paces requests).</summary>
     public static NodeDirectory Directory { get; } = new();
 
+    /// <summary>Which public nodes are in use, for the favourite buttons.</summary>
+    public static KeyedNodes KeyedNodes { get; } = new();
+
     /// <summary>True once a platform head has supplied real services.</summary>
     public static bool IsInitialized { get; private set; }
 

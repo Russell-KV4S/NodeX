@@ -23,6 +23,16 @@
             <Setter Property="Padding" Value="16" />
         </Style>
 
+        <!-- Favorite buttons: a second colour while the node is in use. Set on the presenter so hover and press keep the colour. -->
+        <Style Selector="Button.favorite /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource FavoriteBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource FavoriteBorderBrush}" />
+        </Style>
+        <Style Selector="Button.favorite.active /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource FavoriteActiveBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource FavoriteActiveBorderBrush}" />
+        </Style>
+
         <!-- Registration dot: amber until registered, then green -->
         <Style Selector="Ellipse#AslDot">
             <Setter Property="Fill" Value="{DynamicResource AmberAccentBrush}" />
@@ -1032,7 +1042,7 @@
                             </WrapPanel>
 
                             <StackPanel Spacing="6" IsVisible="{Binding HasAnyFavorites}">
-                                <TextBlock Text="Favorites (tap to connect, drag public to reorder)" FontSize="{DynamicResource FontSize11}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                <TextBlock Text="Favorites (tap to connect, drag public to reorder; dot = in use)" FontSize="{DynamicResource FontSize11}" Foreground="{DynamicResource TextSecondaryBrush}" />
                                 <ItemsControl x:Name="FavoritesList" ItemsSource="{Binding FavoriteNodes}" IsVisible="{Binding HasFavorites}">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
@@ -1041,11 +1051,11 @@
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate x:DataType="vm:FavoriteItem">
-                                            <Button Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).SelectFavoriteNodeCommand}"
+                                            <Button Classes="favorite" Classes.active="{Binding IsActive}"
+                                                    Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).SelectFavoriteNodeCommand}"
                                                     CommandParameter="{Binding Node}"
                                                     AutomationProperties.Name="{Binding AutomationName}"
-                                                    Margin="0,0,6,6" Padding="10,6"
-                                                    Background="{DynamicResource SelectedBackgroundBrush}" CornerRadius="6" BorderThickness="0">
+                                                    Margin="0,0,6,6" Padding="10,6" CornerRadius="6" BorderThickness="1">
                                                 <Button.ContextFlyout>
                                                     <MenuFlyout>
                                                         <MenuItem Header="{Binding AutoConnectMenuHeader}"
@@ -1065,6 +1075,9 @@
                                                               Data="M13 2 L4 14 H11 L10 22 L20 10 H13 Z" />
                                                         <TextBlock Text="{Binding Title}" FontSize="{DynamicResource FontSize13}" FontWeight="SemiBold"
                                                                    Foreground="{DynamicResource CyanAccentBrush}" />
+                                                        <!-- A dot as well as the colour, for those who cannot tell the colours apart -->
+                                                        <Ellipse Width="8" Height="8" VerticalAlignment="Center" Fill="{DynamicResource FavoriteActiveBorderBrush}"
+                                                                 IsVisible="{Binding IsActive}" />
                                                     </StackPanel>
                                                     <TextBlock Text="{Binding Node}" FontSize="{DynamicResource FontSize11}" IsVisible="{Binding HasLabel}"
                                                                Foreground="{DynamicResource TextSecondaryBrush}" />

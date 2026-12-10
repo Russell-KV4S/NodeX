@@ -603,6 +603,58 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     public partial double TextScale { get; set; } = 1.0;
 
+    // The user's own theme colours as edited here; saved with the rest of the form.
+    private Dictionary<string, string> _themeColors = [];
+    private List<ThemeColorRow>? _themeColorRows;
+
+    /// <summary>The colours of the theme picked above (or the one "Follow system" is showing now).</summary>
+    public IReadOnlyList<ThemeColorRow> ThemeColorRows
+    {
+        get
+        {
+            if (_themeColorRows == null)
+            {
+                _themeColorRows = ThemeColorSlots.All.Select(s => new ThemeColorRow(s.Slot, s.Label, SetThemeColor)).ToList();
+                LoadThemeColorRows();
+            }
+            return _themeColorRows;
+        }
+    }
+
+    private string EditedTheme => Appearance.ResolveEffectiveTheme(
+        AppThemes.FromIndex(ThemeIndex), Avalonia.Application.Current?.PlatformSettings?.GetColorValues().ThemeVariant);
+
+    private void SetThemeColor(string slot, string? hex)
+    {
+        string key = ThemeColorSlots.Key(EditedTheme, slot);
+        if (hex == null) _themeColors.Remove(key);
+        else _themeColors[key] = hex;
+    }
+
+    private void LoadThemeColorRows()
+    {
+        if (_themeColorRows == null) return;
+        string theme = EditedTheme;
+        foreach (var row in _themeColorRows)
+            row.Load(Appearance.ThemeColor(theme, row.Slot),
+                _themeColors.TryGetValue(ThemeColorSlots.Key(theme, row.Slot), out var hex) ? hex : null);
+    }
+
+    partial void OnThemeIndexChanged(int value) => LoadThemeColorRows();
+
+    [RelayCommand]
+    private void ResetThemeColors()
+    {
+        foreach (var (slot, _) in ThemeColorSlots.All) SetThemeColor(slot, null);
+        LoadThemeColorRows();
+    }
+
+    [ObservableProperty]
+    public partial int FavoriteColorIndex { get; set; }
+
+    [ObservableProperty]
+    public partial int FavoriteActiveColorIndex { get; set; }
+
     // ----- advanced -----
 
     [ObservableProperty]
@@ -685,6 +737,10 @@ public partial class SettingsViewModel : ViewModelBase
         _loadedSettings = s;
         ThemeIndex = AppThemes.IndexOf(s.Theme);
         TextScale = s.TextScale;
+        _themeColors = ThemeColorSlots.Clean(s.ThemeColors);
+        LoadThemeColorRows();
+        FavoriteColorIndex = FavoriteColors.IndexOf(s.FavoriteColor);
+        FavoriteActiveColorIndex = FavoriteColors.ActiveIndexOf(s.FavoriteActiveColor);
         NodeNumber = s.NodeNumber;
         Password = password;
         _loadedAutoConnectByNode.Clear();
@@ -928,6 +984,9 @@ public partial class SettingsViewModel : ViewModelBase
         {
             Theme = AppThemes.FromIndex(ThemeIndex),
             TextScale = TextScale,
+            ThemeColors = new Dictionary<string, string>(_themeColors),
+            FavoriteColor = FavoriteColors.FromIndex(FavoriteColorIndex),
+            FavoriteActiveColor = FavoriteColors.ActiveFromIndex(FavoriteActiveColorIndex),
             NodeNumber = NodeNumber,
             DefaultTargetNode = "",
             AutoConnectNodes = autoConnect,
@@ -976,6 +1035,8 @@ public partial class SettingsViewModel : ViewModelBase
             .Where(i => !unparsed.Contains(i.Field))
             .ToList();
         issues.AddRange(rules);
+        if (Appearance.ReadabilityProblem(settings) is { } unreadable)
+            issues.Add(new(nameof(NodeSettings.ThemeColors), unreadable));
 
         return issues.Count == 0;
     }

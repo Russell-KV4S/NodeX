@@ -1,3 +1,12 @@
+NodeX 1.49 shows **which of your favorites are in use**, and lets you **change the colors**.
+
+- A favorite turns green, with a small dot, while its node is on AllStarLink's Keyed Nodes list or is linked to one that is. It stays marked for 3 minutes so gaps between overs don't make it flicker. NodeX checks about once a minute while it is on screen. Private nodes aren't covered, and a node that doesn't report to AllStarLink may not light up.
+- **Settings → Appearance:** pick the favorite button color and the in-use color, and under **Customize this theme's colors** change each theme's background, cards, header, text, accent and soft buttons. Transmit, receive and warning colors stay as they are.
+
+Automated builds, 990 Core tests and 84 headless UI tests pass. **Not yet tried on a phone or in a running desktop app.**
+
+**From 1.48**
+
 NodeX 1.48 makes the **desktop app remember its window**.
 
 - On Windows, Linux and macOS, NodeX now reopens with the window where you left it, the same size, and maximized if it was. Each "Run another node" window remembers its own spot.
