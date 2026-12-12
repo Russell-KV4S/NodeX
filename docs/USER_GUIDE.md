@@ -1,6 +1,6 @@
 # NodeX user guide
 
-How to set up and use NodeX. To install the Android GitHub edition, see [Installing on Android](INSTALL_ANDROID.md) first.
+How to set up and use NodeX.
 
 The pictures show version 1.49 in the dark theme with made-up node details. They come from the desktop build, so a few phone-only options are described in words but not pictured.
 
@@ -170,10 +170,9 @@ Turn saving on or off and keep the last 25, 50, 100 or 200 clips.
 2. Press **Export to file…** or **Copy to clipboard** and get it to the new device.
 3. On the new device, enter the same passphrase, press **Import from file…** or **Paste from clipboard**, then **Save**.
 
-### Permissions, updates and advanced
+### Permissions and advanced
 
 - **Permissions and privacy:** explains each permission. **Review permissions** is there on devices that need it. If you deny the microphone, you can still listen.
-- **App updates** (Android GitHub edition): checks for and installs new versions.
 - **Advanced:** registration server and the IAX2 port reported to AllStarLink. Leave these alone unless you know you need to change them.
 
 On Android, allow notifications and consider the battery exemption so links stay up with the screen off.
@@ -182,11 +181,8 @@ On Android, allow notifications and consider the battery exemption so links stay
 
 NodeX appears in the car as a media app with your active links and favorites.
 
-- The **Google Play** edition is listen-only in the car.
-- The **GitHub** edition can also talk. Tick **Android Auto: show a Talk button on the car screen**, and optionally pick a steering-wheel button. Both are off by default.
+- In the car, you can listen, switch between nodes, mute and disconnect.
 - **Android Auto: hear nodes over the car radio** lets node audio cut in over the radio or another app.
-
-If NodeX is missing from the car, see [Installing on Android](INSTALL_ANDROID.md#2-make-it-appear-in-android-auto).
 
 ## Chromecast
 
