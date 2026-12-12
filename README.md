@@ -20,9 +20,9 @@ It is built for a **portable node**: register once, link out to other nodes, and
 
 - **Always on, in the background:** on Android a foreground service keeps your links alive with the screen off or the app backgrounded, and NodeX keeps retrying until *you* disconnect, through Wi-Fi/cellular switches, dropped calls and dead spots, so the node is there when you want it
 - **Multiple nodes at once:** register once with AllStarLink and hold up to **8 simultaneous outbound links** with live mixed audio, dynamic recent-activity sorting (**Sort: Recent** / **Sort: Fixed**), per-node mute, and a single explicit transmit target
-- **Android Auto:** a native car media app to browse linked nodes and favourites, switch listen/transmit focus, mute, and (full GitHub edition) transmit from the car screen or steering wheel
+- **Android Auto:** a native car media app to browse linked nodes and favourites, switch listen/transmit focus and mute
 - **[Chromecast (screen & sound)](#chromecast-screen--sound):** cast live node audio and a Now Playing card out of the box—or a full 10-foot TV console dashboard—to a Chromecast TV or speaker on your Wi-Fi from Android or Desktop, with local speaker mute and TV volume controls
-- **[Audio Replay and WAV sharing](#audio-replay-and-sharing):** replay received or transmitted audio, jump straight to the last received clip, combine clips, and share a WAV from either Android edition
+- **[Audio Replay and WAV sharing](#audio-replay-and-sharing):** replay received or transmitted audio, jump straight to the last received clip, combine clips, and share a WAV from Android
 - **Receive & transmit gain + Auto-Level:** adjust live **RX** (`0.5×–4.0×` with soft limiting + **Auto** toggle) and **TX** mic gain (with its own **Auto** level toggle) right inside the PTT panel or Settings, and use extra speaker boost (`LoudnessEnhancer`) on Android
 - **Transmit noise reduction & car voice focus:** choose **Off**, **Standard** (Android 16 kHz capture + native `NoiseSuppressor` with an adaptive noise-floor gate), or **Strong** (pure-.NET impulse noise blanker + STFT spectral voice isolator without double-processing) in Settings, in Android Auto noise reduction is off unless you opt in to **Strong** for the car
 - **Automatic station display:** resolves your configured node's public callsign and description/frequency from AllStarLink (falling back cleanly offline) for the header badge, desktop window title, notification, and Android Auto Now Playing
@@ -30,7 +30,6 @@ It is built for a **portable node**: register once, link out to other nodes, and
 - Push-to-talk: on-screen (momentary or toggle), Bluetooth LE button with a "Learn" wizard, and headset media key
 - Auto-reconnect and seamless Wi-Fi ↔ cellular network handoff
 - Optional station-ID reminder (it never transmits for you)
-- Full Android edition: GitHub update checks and a verified download/install flow
 - Passwords kept in the platform secret store; no telemetry
 - Dark, Light and High contrast themes (plus Follow system, AMOLED black, Nord, Terminal green, and Sepia), with text size from 100% to 150% and your own colors per theme
 - Permission explanations in Settings, with Android permission review and a Not now option
@@ -50,8 +49,7 @@ Take your AllStarLink node on the road as a native Android Auto media app:
 
 - **Browse & dial safely:** switch between **Active Links** and **Favourites** tabs on your car display, tap a favourite to dial, or select any active link to focus it on Now Playing.
 - **Clear car controls:** Now Playing shows who is talking, your station info, your link count, and whether you are listening or armed to transmit, with per-node **Transmit here**, **Mute / Unmute**, and **Disconnect** buttons.
-- **Car-safe media buttons:** **Next / Back** step through connected nodes without dialling new ones, **Pause / Stop** never drop or mute your links, and **Play** takes the car audio back. Nothing is muted unless you press Mute. Any active car transmission is immediately released if focus is lost, the car disconnects, or any media button is pressed.
-- **Play vs full GitHub edition:** the Google Play edition is **listen-only** in the car (you can still browse, switch nodes, mute, and disconnect). The full GitHub APK edition (`NodeX-android.apk`, [install guide](docs/INSTALL_ANDROID.md)) adds an optional **Talk** screen button and optional steering-wheel **Next** or **Back** PTT trigger in **Settings** (disabled by default, with audible key/unkey confirmation tones and a car transmission time limit).
+- **Car-safe media buttons:** **Next / Back** step through connected nodes without dialling new ones, **Pause / Stop** never drop or mute your links, and **Play** takes the car audio back. Nothing is muted unless you press Mute.
 
 ## Chromecast (screen & sound)
 
@@ -65,7 +63,7 @@ Bring your station status, active links, and live AllStarLink audio to any Chrom
 ## Audio Replay and sharing
 
 - **Listen again:** tap **Audio Replay** in the header to play the last received clip or browse received and transmitted clips. Playback uses your device's speaker and stops when you key PTT.
-- **Share a WAV:** select **Share** on a clip to open Android's share sheet in either Android edition. On desktop, this opens the clip's location in your file manager so you can share the file yourself.
+- **Share a WAV:** select **Share** on a clip to open Android's share sheet. On desktop, this opens the clip's location in your file manager so you can share the file yourself.
 - **Combine clips:** use **Select** to choose recordings and **Combine** to create one WAV in chronological order. You can give it a title and share the combined file. Your original clips are preserved.
 - **Manage local history:** saving is on by default and keeps the 50 most recent clips. Change the limit or turn saving off in **Settings**. Delete individual clips or clear the history from Audio Replay. Clips stay on your device until you choose to share them.
 
@@ -77,7 +75,7 @@ NodeX is young. This table says what has actually been tested.
 |---|---|
 | **Windows** | Works. Core protocol validated live against a real ASL3 node. |
 | **Android** | On Google Play internal testing / closed Alpha; used on a real phone (v1.30 confirmed IAX2 cellular registration and live links on AT&T). Background behaviour, Bluetooth PTT and network handoff are still being tested on devices. |
-| **Android Auto** | Earlier DHU use succeeded. The latest Play report found missing PTT (disabled in that edition) and an icon regression, fixed in 1.16 but awaiting a car check. Individual voice/focus/cold-start cases still need recording. |
+| **Android Auto** | Earlier DHU use succeeded. The latest Play report found missing car PTT (listen-only by design there) and an icon regression, fixed in 1.16 but awaiting a car check. Individual voice/focus/cold-start cases still need recording. |
 | **Chromecast** | Pure-.NET discovery, CASTV2 streaming, zero-config LAN WAV fallback (`CC1AD845`) and 10-foot TV receiver (`docs/cast/`) coded and covered by Core/headless UI tests; physical Chromecast hardware & Cast Console App ID verification pending. |
 | **Linux / macOS** | Audio backend written (PortAudio); tested only with a small test program on a Raspberry Pi. The full app has not been run there. |
 | **iOS** | Compiles. Never run on a device; no release planned. See [`docs/IOS_RELEASE.md`](docs/IOS_RELEASE.md) if you want to pick it up. |
@@ -93,12 +91,6 @@ Respect node owners' linking policies. Don't test by keying a node you don't con
 ## Getting started
 
 You need an AllStarLink account and a registered node number and password (from the [ASL portal](https://www.allstarlink.org/)). Enter them on the first-run screen.
-
-**Downloads** include the full Android APK for direct installation, the signed Android App Bundle for Play Console upload, and self-contained Windows, Linux and macOS packages for x64 and ARM64. See the installation notes on [GitHub Releases](https://github.com/Russell-KV4S/NodeX/releases) and the [release guide](docs/RELEASING.md).
-
-For Android Auto PTT, use `NodeX-android.apk`, then enable Talk from the car and choose a wheel button in Settings. The Play edition omits car PTT. Switching from Play may require uninstalling because the signing keys differ; export settings first and be prepared to re-enter your node password. Future same-key sideload updates preserve app data. The full edition has Settings → App updates.
-
-**New to sideloading, or NodeX missing from the Android Auto launcher?** Android Auto hides apps not installed from the Play Store until you switch on **Unknown sources** in its developer settings (a separate switch from Android's own). Step-by-step instructions: [`docs/INSTALL_ANDROID.md`](docs/INSTALL_ANDROID.md).
 
 **Build from source** (needs the [.NET 10 SDK](https://dotnet.microsoft.com/download); see `global.json`):
 
