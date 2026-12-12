@@ -268,7 +268,7 @@ public class BlePttTests
         using var m = new BlePttManager(null);
         m.SetProfile(Profile);
         Assert.False(m.IsSupported);
-        Assert.Equal("BLE PTT: not available", m.StatusText);
+        Assert.Equal("BT PTT: not available", m.StatusText);
     }
 
     [Fact]

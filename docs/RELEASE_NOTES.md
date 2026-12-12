@@ -1,3 +1,9 @@
+NodeX 1.53 shows the **Bluetooth button's dot in green** when the button is connected (it was cyan). The badge is now labelled **BT PTT**, since classic buttons use it too.
+
+Automated builds, 1000 Core tests and 84 headless UI tests pass. **Not yet seen on a phone.**
+
+**From 1.52**
+
 NodeX 1.52 adds **classic Bluetooth push-to-talk buttons** (Android), such as the button on many Bluetooth speaker mics.
 
 1. Pair the mic with the phone. Close other PTT apps: usually only one can hold the button.

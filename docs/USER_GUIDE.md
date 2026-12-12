@@ -54,7 +54,7 @@ At the top:
 |---|---|
 | **Station** | Your node, with its callsign when AllStarLink lists one |
 | Registration dot | Green when registered with AllStarLink, amber when not |
-| **BLE PTT** | State of a Bluetooth push-to-talk button |
+| **BT PTT** | State of a Bluetooth push-to-talk button; its dot is green when the button is connected |
 | Power button | Exit NodeX. On Android, the Back button only sends NodeX to the background |
 | Replay button | [Audio replay](#audio-replay) |
 | Cast button | [Chromecast](#chromecast) |

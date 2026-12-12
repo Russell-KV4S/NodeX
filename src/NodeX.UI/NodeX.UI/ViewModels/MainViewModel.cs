@@ -200,7 +200,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     public partial string AslStatusText { get; set; } = "Not registered";
 
     [ObservableProperty]
-    public partial string BleStatusText { get; set; } = "BLE PTT: not set up";
+    public partial string BleStatusText { get; set; } = "BT PTT: not set up";
 
     [ObservableProperty]
     public partial bool IsBleConnected { get; set; }

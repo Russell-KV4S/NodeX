@@ -84,13 +84,13 @@ public sealed class BlePttManager : IBluetoothPttService
     {
         get
         {
-            if (!IsSupported) return "BLE PTT: not available";
+            if (!IsSupported) return "BT PTT: not available";
             var p = _profile;
-            if (_learning) return "BLE PTT: learning…";
-            if (p == null || !p.IsComplete) return "BLE PTT: not set up";
+            if (_learning) return "BT PTT: learning…";
+            if (p == null || !p.IsComplete) return "BT PTT: not set up";
             string name = string.IsNullOrWhiteSpace(p.DeviceName) ? p.DeviceAddress : p.DeviceName;
-            if (!IsConnected) return _connecting ? $"BLE PTT: connecting to {name}…" : $"BLE PTT: {name} (not connected)";
-            return _pressed ? $"BLE PTT: {name} — pressed" : $"BLE PTT: {name} ready";
+            if (!IsConnected) return _connecting ? $"BT PTT: connecting to {name}…" : $"BT PTT: {name} (not connected)";
+            return _pressed ? $"BT PTT: {name} — pressed" : $"BT PTT: {name} ready";
         }
     }
 
@@ -150,7 +150,7 @@ public sealed class BlePttManager : IBluetoothPttService
                 catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
                 catch (Exception ex)
                 {
-                    Notice?.Invoke($"BLE PTT: could not connect to {profile.DeviceName}: {ex.Message}");
+                    Notice?.Invoke($"BT PTT: could not connect to {profile.DeviceName}: {ex.Message}");
                     delaySeconds = Math.Min(delaySeconds * 2, 30);
                 }
                 finally

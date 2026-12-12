@@ -1,5 +1,9 @@
 # Change log
 
+## 2026-12-12: 1.53 / code 56
+
+- The Bluetooth button badge in the header shows a green dot when the button is connected (was cyan) and is labelled **BT PTT** (was BLE PTT), since classic buttons use it too.
+
 ## 2026-12-12: 1.52 / code 55
 
 - **Classic Bluetooth PTT buttons (Android):** speaker mics that send a serial (SPP) message when their button goes down and up can be set up under Bluetooth push-to-talk button: paired classic devices are listed, marked "classic". Messages are matched in the byte stream, so a press and release read together are both seen; a lost connection releases the key. When the button's mic is also the connected headset and the loudspeaker is selected, the over is recorded from that mic (beep when on air), and a release or lost button while it connects never keys. Prompted by the TIDRADIO wearable speaker mic. **Validation:** 1000 Core and 84 UI tests pass, Android builds; **not yet tried with a mic**.

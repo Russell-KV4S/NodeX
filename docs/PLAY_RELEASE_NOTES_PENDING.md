@@ -14,7 +14,7 @@ Rules:
 
 ## Pending
 
-1.50 to 1.52 (code 55), pending Google Play upload (2026-12-12).
+1.50 to 1.53 (code 56), pending Google Play upload (2026-12-12).
 
 ```
 <en-US>

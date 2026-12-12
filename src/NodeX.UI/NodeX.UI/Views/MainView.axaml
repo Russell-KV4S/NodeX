@@ -46,7 +46,7 @@
             <Setter Property="Fill" Value="#6B7280" />
         </Style>
         <Style Selector="Ellipse#BleDot.connected">
-            <Setter Property="Fill" Value="{DynamicResource CyanAccentBrush}" />
+            <Setter Property="Fill" Value="{DynamicResource RxGreenBrush}" />
         </Style>
 
         <!-- PTT button: the button itself is transparent and the visible face is a Border inside it, so the
