@@ -68,7 +68,6 @@ public class MainActivity : AvaloniaMainActivity
         AppServices.SpeakerphoneSetter = speaker => AndroidAudioRoute.SetSpeaker(ApplicationContext ?? this, speaker);
         AppServices.LogSharer = ShareLogText;
         AppServices.AudioFileSharer = ShareAudioFile;
-        AppServices.BleTransport ??= new AndroidBlePttTransport(this);
 
         base.OnCreate(savedInstanceState);
         RegisterBackCallback();

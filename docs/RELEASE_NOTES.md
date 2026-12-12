@@ -1,3 +1,12 @@
+NodeX 1.51 brings back the **Bluetooth push-to-talk button** settings (Android).
+
+- **Settings → Bluetooth push-to-talk button** (Scan for buttons, Set up button) was missing, and a button set up earlier did not key. Both are fixed.
+- Turn the button on, tap **Scan for buttons**, pick it, then **Set up button**. Only BLE buttons work this way; not every speaker mic's big button is one. **Try it on a parrot node first (55553).**
+
+The Android app builds cleanly. **Not yet tried on a phone or with a button.** A sideloaded APK will not install over the Google Play version, or the other way round; uninstall one first.
+
+**From 1.50**
+
 NodeX 1.50 makes a **Bluetooth headset's button talk through the headset** (Android).
 
 - With **Headset Play/Pause button is push-to-talk** turned on and the loudspeaker selected, NodeX used to record from the phone's own mic. It now switches to the headset for that over, then back to the loudspeaker. Talk after the beep.

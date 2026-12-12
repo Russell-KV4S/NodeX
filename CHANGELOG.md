@@ -1,5 +1,9 @@
 # Change log
 
+## 2026-12-12: 1.51 / code 54
+
+- **Bluetooth push-to-talk button settings show again (Android):** the section (Scan for buttons, Set up button) was hidden and a saved BLE button did nothing, because the view model is built during `Application.OnCreate` and created the BLE manager before `MainActivity` had supplied its transport. The transport is now set in `Application.ConfigureServices`. **Validation:** the Android app builds with 0 warnings; not yet tried on a phone or with a button.
+
 ## 2026-12-12: 1.50 / code 53
 
 - **Headset button talks through the headset (Android):** with the loudspeaker selected, keying from a Bluetooth headset's Play/Pause button used to record from the phone's own mic. NodeX now switches to the headset for that over and back to the loudspeaker afterwards, and stops transmitting if the headset's audio drops. Not yet tried on a phone.

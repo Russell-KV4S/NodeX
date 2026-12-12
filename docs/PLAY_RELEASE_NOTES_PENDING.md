@@ -14,11 +14,12 @@ Rules:
 
 ## Pending
 
-1.50 (code 53), pending Google Play upload (2026-12-12).
+1.50 to 1.51 (code 54), pending Google Play upload (2026-12-12).
 
 ```
 <en-US>
 A Bluetooth headset's push-to-talk button now uses the headset's microphone, even with the loudspeaker selected.
+Fixed: the Bluetooth (BLE) push-to-talk button settings were missing.
 </en-US>
 ```
 

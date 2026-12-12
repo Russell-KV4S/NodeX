@@ -56,6 +56,10 @@ namespace NodeX.UI.Android
             if (_servicesConfigured) return;
             _servicesConfigured = true;
 
+            // Must be set here, not in MainActivity: the view model is built during Application.OnCreate and creates
+            // the Bluetooth button manager then, which stays "not supported" for good if it has no transport.
+            AppServices.BleTransport ??= new AndroidBlePttTransport(this);
+
             // Keystore-backed secret storage and the AudioRecord/AudioTrack backend.
             AppServices.Initialize(
                 new AndroidKeystoreSecretStore(this),
