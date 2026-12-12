@@ -1,9 +1,24 @@
 namespace NodeX.Core;
 
-/// <summary>A BLE device seen while scanning for a PTT button.</summary>
+/// <summary>A Bluetooth device offered as a PTT button: BLE, or a paired classic (serial) one.</summary>
 public sealed record BleDeviceInfo(string Address, string Name, int Rssi, bool Bonded = false)
 {
-    public string Display => string.IsNullOrWhiteSpace(Name) ? Address : $"{Name} ({Address})";
+    /// <summary>Marks the address of a classic Bluetooth button, so it is saved and reconnected as one.</summary>
+    public const string ClassicPrefix = "spp:";
+
+    /// <summary>The Serial Port Profile: what a classic button's messages arrive on.</summary>
+    public const string SerialChannel = "00001101-0000-1000-8000-00805f9b34fb";
+
+    public static bool IsClassic(string address) => address.StartsWith(ClassicPrefix, StringComparison.OrdinalIgnoreCase);
+
+    public string Display
+    {
+        get
+        {
+            string address = IsClassic(Address) ? $"classic {Address[ClassicPrefix.Length..]}" : Address;
+            return string.IsNullOrWhiteSpace(Name) ? address : $"{Name} ({address})";
+        }
+    }
 }
 
 /// <summary>

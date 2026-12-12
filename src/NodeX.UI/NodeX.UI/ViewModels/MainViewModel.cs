@@ -1473,17 +1473,17 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     {
         var link = TxLink;
         if (link == null) return;
-        _ = link.Ptt.HandleButtonAsync(pressed, PttSource.BluetoothBle);
+        var borrow = AppServices.ButtonMicBorrower;
+        string name = AppServices.BlePtt.Profile?.DeviceName ?? "";
+        // Called directly so presses and releases keep their order; the head's microphone switch runs off this thread.
+        _ = ButtonTransmit.HandleAsync(link.Ptt, pressed, PttSource.BluetoothBle,
+            borrow == null ? null : () => Task.Run(() => borrow(name)), AppServices.ButtonCue);
     }
 
     /// <summary>The button dropped out: release anything it keyed (Toggle mode would otherwise ignore the release).</summary>
     private void UnkeyBle()
     {
-        foreach (var link in _runtime.Links)
-        {
-            if (link.Ptt.IsPttActive && link.Ptt.CurrentSource == PttSource.BluetoothBle)
-                _ = link.Ptt.SetPttStateAsync(false, PttSource.BluetoothBle);
-        }
+        _ = ButtonTransmit.ReleaseAsync(_runtime);
     }
 
     private void ApplyBleStatus()

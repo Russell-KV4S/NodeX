@@ -59,6 +59,12 @@ namespace NodeX.UI.Android
             // Must be set here, not in MainActivity: the view model is built during Application.OnCreate and creates
             // the Bluetooth button manager then, which stays "not supported" for good if it has no transport.
             AppServices.BleTransport ??= new AndroidBlePttTransport(this);
+            // A speaker mic's own button talks through that mic, even with the loudspeaker selected.
+            AppServices.ButtonMicBorrower = name =>
+                name.Length > 0 && AndroidAudioRoute.SpeakerActive && !CarSession.Active
+                    ? HeadsetMicLoan.TryTakeAsync(this, name)
+                    : System.Threading.Tasks.Task.FromResult<System.IDisposable?>(null);
+            AppServices.ButtonCue = ButtonTones.Play;
 
             // Keystore-backed secret storage and the AudioRecord/AudioTrack backend.
             AppServices.Initialize(

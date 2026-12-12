@@ -38,6 +38,7 @@ public sealed class AndroidBlePttTransport : IBlePttTransport
     private bool _scanning;
     private string? _address;
     private string _name = "";
+    private readonly AndroidClassicPttLink _classic;
 
     public AndroidBlePttTransport(Context context)
     {
@@ -46,14 +47,17 @@ public sealed class AndroidBlePttTransport : IBlePttTransport
         _adapter = manager?.Adapter;
         _scanCallback = new ScanCb(this);
         _gattCallback = new GattCb(this);
+        _classic = new AndroidClassicPttLink(
+            data => Notification?.Invoke(BleDeviceInfo.SerialChannel, data),
+            (up, name) => ConnectionChanged?.Invoke(up, name));
     }
 
     public bool IsSupported =>
         _adapter != null && _context.PackageManager!.HasSystemFeature(PackageManager.FeatureBluetoothLe);
 
-    public bool IsConnected => _isReady;
+    public bool IsConnected => _isReady || _classic.IsConnected;
 
-    public string? ConnectedAddress => _address;
+    public string? ConnectedAddress => _classic.Address ?? _address;
 
     public event Action<BleDeviceInfo>? DeviceFound;
     public event Action<string, byte[]>? Notification;
@@ -91,6 +95,10 @@ public sealed class AndroidBlePttTransport : IBlePttTransport
         {
             if (device.Type is BluetoothDeviceType.Le or BluetoothDeviceType.Dual)
                 DeviceFound?.Invoke(new BleDeviceInfo(device.Address ?? "", device.Name ?? "", 0, Bonded: true));
+            // Classic buttons (serial messages) are only offered once paired.
+            if (device.Type is BluetoothDeviceType.Classic or BluetoothDeviceType.Dual)
+                DeviceFound?.Invoke(new BleDeviceInfo(BleDeviceInfo.ClassicPrefix + device.Address,
+                    device.Name ?? "", 0, Bonded: true));
         }
 
         var scanner = _adapter.BluetoothLeScanner
@@ -141,6 +149,16 @@ public sealed class AndroidBlePttTransport : IBlePttTransport
     {
         RequirePermissions(scan: false);
 
+        if (BleDeviceInfo.IsClassic(address))
+        {
+            lock (_gate) CloseGattLocked(raise: true);
+            var classic = _adapter!.GetRemoteDevice(address[BleDeviceInfo.ClassicPrefix.Length..])
+                ?? throw new InvalidOperationException("That Bluetooth device is not known to this phone.");
+            await _classic.ConnectAsync(classic, address, cancellationToken);
+            return;
+        }
+        _classic.Close(raise: true);
+
         TaskCompletionSource ready;
         lock (_gate)
         {
@@ -176,6 +194,7 @@ public sealed class AndroidBlePttTransport : IBlePttTransport
 
     public Task DisconnectAsync()
     {
+        _classic.Close(raise: true);
         lock (_gate) CloseGattLocked(raise: true);
         return Task.CompletedTask;
     }
@@ -327,6 +346,7 @@ public sealed class AndroidBlePttTransport : IBlePttTransport
     public async ValueTask DisposeAsync()
     {
         await StopScanAsync();
+        _classic.Close(raise: false);
         lock (_gate) CloseGattLocked(raise: false);
     }
 }

@@ -14,12 +14,13 @@ Rules:
 
 ## Pending
 
-1.50 to 1.51 (code 54), pending Google Play upload (2026-12-12).
+1.50 to 1.52 (code 55), pending Google Play upload (2026-12-12).
 
 ```
 <en-US>
-A Bluetooth headset's push-to-talk button now uses the headset's microphone, even with the loudspeaker selected.
-Fixed: the Bluetooth (BLE) push-to-talk button settings were missing.
+Headset and speaker-mic buttons now talk through that mic, even with the loudspeaker selected.
+Speaker mics with a classic Bluetooth PTT button can be set up under Bluetooth push-to-talk button (pair the mic first).
+Fixed: those settings were missing.
 </en-US>
 ```
 

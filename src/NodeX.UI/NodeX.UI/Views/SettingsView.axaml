@@ -503,7 +503,7 @@
                                    Foreground="{DynamicResource TextPrimaryBrush}"
                                    AutomationProperties.LiveSetting="Polite" />
                         <TextBlock Classes="hint"
-                                   Text="Turn the button on, press “Scan for buttons”, pick it, then “Set up button”: NodeX asks you to press and hold, then release, and remembers exactly what your button sends. Only that signal keys the transmitter. It works like the on-screen PTT (hold to talk, or tap to start and tap again to stop if Toggle PTT is on) and keys only the transmit node. If the button disconnects while you are talking, NodeX stops transmitting. Save to keep it." />
+                                   Text="Turn the button on, press “Scan for buttons”, pick it, then “Set up button” (on Android, for a speaker mic with its own button, pair it with the phone first and pick the entry marked “classic”): NodeX asks you to press and hold, then release, and remembers exactly what your button sends. Only that signal keys the transmitter. It works like the on-screen PTT (hold to talk, or tap to start and tap again to stop if Toggle PTT is on) and keys only the transmit node. If the button disconnects while you are talking, NodeX stops transmitting. Save to keep it." />
                     </StackPanel>
 
                     <!-- Microphone and speaker choice (desktop) -->

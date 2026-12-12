@@ -1,3 +1,13 @@
+NodeX 1.52 adds **classic Bluetooth push-to-talk buttons** (Android), such as the button on many Bluetooth speaker mics.
+
+1. Pair the mic with the phone. Close other PTT apps: usually only one can hold the button.
+2. **Settings → Bluetooth push-to-talk button → Scan for buttons**, pick the entry marked **classic**, then **Set up button**. Press and hold the button, then release. **Save.**
+3. **Try it on a parrot node first (55553).** With the loudspeaker selected, a button over uses the mic's own microphone; wait for the beep. With Toggle PTT on, press once to start and again to stop.
+
+Automated builds, 1000 Core tests and 84 headless UI tests pass. **Not yet tried with a speaker mic.** If setup says the button sent nothing, use **Send logs**. A sideloaded APK will not install over the Google Play version, or the other way round; uninstall one first.
+
+**From 1.51**
+
 NodeX 1.51 brings back the **Bluetooth push-to-talk button** settings (Android).
 
 - **Settings → Bluetooth push-to-talk button** (Scan for buttons, Set up button) was missing, and a button set up earlier did not key. Both are fixed.

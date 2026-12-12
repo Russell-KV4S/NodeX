@@ -46,6 +46,38 @@ public class BlePttTests
 
     private static readonly BlePttProfile Profile = new("AA:BB", "Button", Char1, "01", "00");
 
+    // ----- classic (serial) buttons -----
+
+    private static readonly BlePttProfile Serial = new("spp:AA:BB", "Mic", BleDeviceInfo.SerialChannel,
+        BlePttProfile.ToHex("+PTT=P"u8), BlePttProfile.ToHex("+PTT=R"u8));
+
+    [Fact]
+    public void SerialMatcher_FindsMessagesSplitOrRunTogether()
+    {
+        var m = new SerialPttMatcher();
+        Assert.Empty(m.Feed("junk+PT"u8, Serial));
+        Assert.Equal([true], m.Feed("T=P"u8, Serial));
+        Assert.Equal([false, true, false], m.Feed("+PTT=R\r\n+PTT=P\r\n+PTT=R"u8, Serial));
+        Assert.Empty(m.Feed("+VOL=1"u8, Serial));
+    }
+
+    [Fact]
+    public async Task SerialButton_PressAndRelease_AndLostConnectionReleases()
+    {
+        var transport = new FakeTransport();
+        await using var manager = new BlePttManager(transport);
+        var states = new List<bool>();
+        manager.PttStateChanged += states.Add;
+        manager.SetProfile(Serial);
+        await transport.ConnectAsync(Serial.DeviceAddress);
+
+        transport.Send(BleDeviceInfo.SerialChannel, "+PTT=P+PTT=R"u8.ToArray());
+        transport.Send(BleDeviceInfo.SerialChannel, "+PTT=P"u8.ToArray());
+        transport.Drop();
+
+        Assert.Equal([true, false, true, false], states);
+    }
+
     // ----- learner -----
 
     [Fact]

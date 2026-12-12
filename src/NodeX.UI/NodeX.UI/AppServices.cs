@@ -271,6 +271,12 @@ public static class AppServices
     public static string NameKey(int code) =>
         code == 0 ? "Not set" : HardwareKeyNamer?.Invoke(code) ?? $"Key {code}";
 
+    /// <summary>Android: switches to the named Bluetooth headset's microphone for a button over, if it needs to.</summary>
+    public static Func<string, Task<IDisposable?>>? ButtonMicBorrower { get; set; }
+
+    /// <summary>Android: the beeps for such an over (true = on air, false = ended).</summary>
+    public static Action<bool>? ButtonCue { get; set; }
+
     /// <summary>Set by a head that has Bluetooth LE access (Android) before <see cref="BlePtt"/> is first used.</summary>
     public static IBlePttTransport? BleTransport { get; set; }
 

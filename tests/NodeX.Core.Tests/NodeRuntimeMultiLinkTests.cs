@@ -124,6 +124,51 @@ public class NodeRuntimeMultiLinkTests : IDisposable
         public void Dispose() => Returned++;
     }
 
+    [Fact]
+    public async Task SpeakerMicButton_HoldsItsMicForTheOver_AndCues()
+    {
+        await using var rt = await CreateAsync();
+        var a = await LinkAsync(rt, "2000");
+        var loan = new MicLoan();
+        var cues = new List<bool>();
+        Task<IDisposable?> Borrow() => Task.FromResult<IDisposable?>(loan);
+
+        await ButtonTransmit.HandleAsync(a.Ptt, true, PttSource.BluetoothBle, Borrow, cues.Add);
+        Assert.True(a.Ptt.IsPttActive);
+        Assert.Equal(0, loan.Returned);
+
+        await ButtonTransmit.HandleAsync(a.Ptt, false, PttSource.BluetoothBle, Borrow, cues.Add);
+        Assert.False(a.Ptt.IsPttActive);
+        Assert.Equal(1, loan.Returned);
+        Assert.Equal([true, false], cues);
+    }
+
+    [Theory]
+    [InlineData(PttMode.Momentary, false)]   // let go while the mic was connecting
+    [InlineData(PttMode.Momentary, true)]    // button or mic lost
+    [InlineData(PttMode.Toggle, true)]
+    public async Task SpeakerMicButton_GoneBeforeTheMicConnects_NeverKeys(PttMode mode, bool lost)
+    {
+        await using var rt = await CreateAsync();
+        var a = await LinkAsync(rt, "2000");
+        a.Ptt.Mode = mode;
+        var loan = new MicLoan();
+        var connecting = new TaskCompletionSource<IDisposable?>();
+        bool keyed = false;
+        a.Ptt.PttStateChanged += (on, _) => keyed |= on;
+
+        var press = ButtonTransmit.HandleAsync(a.Ptt, true, PttSource.BluetoothBle, () => connecting.Task);
+        var end = lost
+            ? ButtonTransmit.ReleaseAsync(rt)
+            : ButtonTransmit.HandleAsync(a.Ptt, false, PttSource.BluetoothBle);
+        connecting.SetResult(loan);
+        await press;
+        await end;
+
+        Assert.False(keyed);
+        Assert.Equal(1, loan.Returned);
+    }
+
     [Theory]
     [InlineData(PttSource.MediaKey)]   // the headset button again
     [InlineData(PttSource.UiButton)]   // the on-screen button, the time-out timer and so on

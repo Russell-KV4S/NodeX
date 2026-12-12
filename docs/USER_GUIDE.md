@@ -143,7 +143,7 @@ On Windows and other desktops, **Run another node** opens a second window with i
 
 The options you see depend on your device. Save after choosing.
 
-- **Bluetooth button:** turn it on, press **Scan for buttons**, pick it, then **Set up button** and follow the prompts.
+- **Bluetooth button:** turn it on, press **Scan for buttons**, pick it, then **Set up button** and follow the prompts. BLE buttons work, and on Android so do classic Bluetooth speaker mics that send a serial message: pair the mic with the phone first and pick the entry marked **classic**. On such a mic the button talks through the mic itself, even with the loudspeaker selected; wait for the beep.
 - **Phone volume or headset button (Android):** press **Choose button**, then press the button. It works while NodeX is on screen.
 - **Headset Play/Pause (Android):** tick **Headset Play/Pause button is push-to-talk**. It is always tap to talk, it works with the screen off, and it talks through the headset's microphone even with the loudspeaker selected.
 - **Keyboard key, foot pedal or USB button (desktop):** press **Choose key**, then press it. It works while the NodeX window is in front.

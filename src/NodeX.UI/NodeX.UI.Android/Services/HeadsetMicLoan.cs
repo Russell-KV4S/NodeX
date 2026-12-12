@@ -26,11 +26,12 @@ public sealed class HeadsetMicLoan : BroadcastReceiver, IDisposable
     private HeadsetMicLoan(Context context) => _context = context;
 
     /// <summary>Returns null, leaving the route alone, when no Bluetooth headset microphone can be used.</summary>
-    public static async Task<IDisposable?> TryTakeAsync(Context context)
+    /// <param name="name">Only switch if the headset has this Bluetooth name (a button's own speaker mic).</param>
+    public static async Task<IDisposable?> TryTakeAsync(Context context, string? name = null)
     {
         try
         {
-            if (context.GetSystemService(Context.AudioService) is not AudioManager am || !HasHeadsetMic(am)) return null;
+            if (context.GetSystemService(Context.AudioService) is not AudioManager am || !HasHeadsetMic(am, name)) return null;
 
             var loan = new HeadsetMicLoan(context);
             var filter = new IntentFilter(AudioManager.ActionScoAudioStateUpdated);
@@ -67,19 +68,22 @@ public sealed class HeadsetMicLoan : BroadcastReceiver, IDisposable
         }
     }
 
-    private static bool HasHeadsetMic(AudioManager am)
+    private static bool HasHeadsetMic(AudioManager am, string? name)
     {
+        bool Matches(AudioDeviceInfo d) => d.Type == AudioDeviceType.BluetoothSco
+            && (name == null || string.Equals(d.ProductName, name, StringComparison.OrdinalIgnoreCase));
+
         if (OperatingSystem.IsAndroidVersionAtLeast(31))
         {
             foreach (var d in am.AvailableCommunicationDevices)
-                if (d.Type == AudioDeviceType.BluetoothSco) return true;
+                if (Matches(d)) return true;
             return false;
         }
 #pragma warning disable CA1422
         if (!am.IsBluetoothScoAvailableOffCall) return false;
 #pragma warning restore CA1422
         foreach (var d in am.GetDevices(GetDevicesTargets.Outputs) ?? [])
-            if (d.Type == AudioDeviceType.BluetoothSco) return true;
+            if (Matches(d)) return true;
         return false;
     }
 
@@ -89,7 +93,10 @@ public sealed class HeadsetMicLoan : BroadcastReceiver, IDisposable
         var state = (ScoAudioState)(intent?.GetIntExtra(AudioManager.ExtraScoAudioState, -1) ?? -1);
         if (state == ScoAudioState.Connected) _connected.TrySetResult();
         else if (state == ScoAudioState.Disconnected && _connected.Task.IsCompleted && Volatile.Read(ref _done) == 0)
+        {
             _ = Task.Run(() => MediaKeyTransmit.UnkeyAsync(AppServices.Runtime));
+            _ = Task.Run(() => ButtonTransmit.ReleaseAsync(AppServices.Runtime));
+        }
     }
 
     public new void Dispose()

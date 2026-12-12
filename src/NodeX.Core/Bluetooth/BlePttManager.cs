@@ -16,6 +16,7 @@ public sealed class BlePttManager : IBluetoothPttService
     private readonly IBlePttTransport? _transport;
     private readonly object _gate = new();
     private readonly BlePttLearner _learner = new();
+    private readonly SerialPttMatcher _serial = new();
 
     private BlePttProfile? _profile;
     private CancellationTokenSource? _loopCts;
@@ -105,6 +106,7 @@ public sealed class BlePttManager : IBluetoothPttService
         {
             changed = _profile != profile;
             _profile = profile;
+            if (changed) _serial.Reset();
             if (!changed && _loopCts != null) return;
 
             _loopCts?.Cancel();
@@ -269,6 +271,17 @@ public sealed class BlePttManager : IBluetoothPttService
         var p = _profile;
         if (p == null) return;
 
+        if (string.Equals(characteristicUuid, BleDeviceInfo.SerialChannel, StringComparison.OrdinalIgnoreCase))
+        {
+            if (!string.Equals(p.CharacteristicUuid, BleDeviceInfo.SerialChannel, StringComparison.OrdinalIgnoreCase)) return;
+            foreach (bool down in _serial.Feed(data, p))
+            {
+                SetPressed(down);
+                if (down && !p.HasRelease) SetPressed(false);
+            }
+            return;
+        }
+
         if (p.IsPress(characteristicUuid, data))
         {
             SetPressed(true);
@@ -297,7 +310,11 @@ public sealed class BlePttManager : IBluetoothPttService
         if (connected) DeviceName = _profile?.DeviceName ?? text;
 
         // A dropped button must never leave the transmitter keyed.
-        if (!connected) SetPressed(false);
+        if (!connected)
+        {
+            _serial.Reset();
+            SetPressed(false);
+        }
 
         ConnectionStateChanged?.Invoke(connected, text);
         StatusChanged?.Invoke();
