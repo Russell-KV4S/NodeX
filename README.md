@@ -126,6 +126,7 @@ Outbound calls use an available local UDP source port. This does not restrict th
 
 ## Documentation
 
+- [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md): setting up and using NodeX, with screenshots
 - [`PROJECT_SPEC.md`](PROJECT_SPEC.md): architecture, protocol facts, behaviour reference, backlog
 - [`docs/LIVE_VALIDATION.md`](docs/LIVE_VALIDATION.md): results from tests against real nodes
 - [`docs/cast/README.md`](docs/cast/README.md): Chromecast 10-foot TV receiver setup (GitHub Pages + Cast Console)
