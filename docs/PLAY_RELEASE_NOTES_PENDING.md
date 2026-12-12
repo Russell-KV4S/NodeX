@@ -3,7 +3,7 @@
 Changes that have shipped on GitHub but **not yet on Google Play**. When the next Play release is made, paste the
 block below into Play Console's release notes, then move the entry under "Play releases" and empty "Pending".
 
-**Last Play release:** 1.49 (code 52), closed Alpha (sent for review), 2026-12-11.
+**Last Play release:** 1.53 (code 56), closed Alpha (sent for review), 2026-12-12.
 **Bundle to upload next** is `NodeX-android-play.aab` from the latest GitHub release.
 
 Rules:
@@ -14,7 +14,11 @@ Rules:
 
 ## Pending
 
-1.50 to 1.53 (code 56), pending Google Play upload (2026-12-12).
+Nothing pending.
+
+## Play releases
+
+- 1.53 (code 56), 2026-12-12, closed Alpha only (sent for review; restarted the 1.49 review; covers 1.50-1.53). Notes sent:
 
 ```
 <en-US>
@@ -23,8 +27,6 @@ Speaker mics with a classic Bluetooth PTT button can be set up under Bluetooth p
 Fixed: those settings were missing.
 </en-US>
 ```
-
-## Play releases
 
 - 1.49 (code 52), 2026-12-11, closed Alpha only (sent for review). Notes sent: favorites change color when their node is in use; pick your own colors for favorites and each theme.
 
