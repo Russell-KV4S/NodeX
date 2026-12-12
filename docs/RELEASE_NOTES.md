@@ -1,3 +1,13 @@
+NodeX 1.50 makes a **Bluetooth headset's button talk through the headset** (Android).
+
+- With **Headset Play/Pause button is push-to-talk** turned on and the loudspeaker selected, NodeX used to record from the phone's own mic. It now switches to the headset for that over, then back to the loudspeaker. Talk after the beep.
+- If the headset's audio drops while you are on air, NodeX stops transmitting.
+- **Test it on a parrot node first (55553).** Some speaker mics treat the button as "hang up" while their mic is in use; check that the second press takes you off air.
+
+Automated builds, 994 Core tests and 84 headless UI tests pass. **Not yet tried on a phone or with a headset.** A sideloaded APK will not install over the Google Play version, or the other way round; uninstall one first.
+
+**From 1.49**
+
 NodeX 1.49 shows **which of your favorites are in use**, and lets you **change the colors**.
 
 - A favorite turns green, with a small dot, while its node is on AllStarLink's Keyed Nodes list or is linked to one that is. It stays marked for 3 minutes so gaps between overs don't make it flicker. NodeX checks about once a minute while it is on screen. Private nodes aren't covered, and a node that doesn't report to AllStarLink may not light up.

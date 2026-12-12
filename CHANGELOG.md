@@ -1,5 +1,9 @@
 # Change log
 
+## 2026-12-12: 1.50 / code 53
+
+- **Headset button talks through the headset (Android):** with the loudspeaker selected, keying from a Bluetooth headset's Play/Pause button used to record from the phone's own mic. NodeX now switches to the headset for that over and back to the loudspeaker afterwards, and stops transmitting if the headset's audio drops. Not yet tried on a phone.
+
 ## 2026-12-09: 1.49 / code 52
 
 - **Favorites show which nodes are in use:** a public favorite whose node is on stats.allstarlink.org's Keyed Nodes list, or is linked to one that is, gets a second color and a dot, held for 3 minutes after it was last seen (`KeyedNodes`). One page request about once a minute, only while the app is in the foreground and there are public favorites; private nodes are not covered. Asked for by a user (Dave).

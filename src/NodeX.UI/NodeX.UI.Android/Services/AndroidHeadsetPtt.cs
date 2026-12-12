@@ -83,14 +83,16 @@ public sealed class AndroidHeadsetPtt : IDisposable
 
     private static void ReleaseKey()
     {
-        try { Task.Run(() => MediaKeyTransmit.UnkeyAsync(AppServices.Runtime)).Wait(TimeSpan.FromSeconds(1)); }
+        // Long enough to outlast a press that is still waiting for the headset microphone.
+        try { Task.Run(() => MediaKeyTransmit.UnkeyAsync(AppServices.Runtime)).Wait(TimeSpan.FromSeconds(4)); }
         catch (Exception) { /* nothing more to do */ }
     }
 
     private async Task PressAsync()
     {
         MediaKeyDecision result;
-        try { result = await MediaKeyTransmit.ToggleAsync(AppServices.Runtime); }
+        // Off the main thread: the headset-microphone broadcast it waits for is delivered there.
+        try { result = await Task.Run(() => MediaKeyTransmit.ToggleAsync(AppServices.Runtime, BorrowMicAsync)); }
         catch (Exception ex)
         {
             global::Android.Util.Log.Warn("NodeX", $"Headset PTT failed: {ex.Message}");
@@ -108,6 +110,12 @@ public sealed class AndroidHeadsetPtt : IDisposable
                 break;
         }
     }
+
+    // With the loudspeaker selected Android records from the phone's own mic, even with a headset connected.
+    private Task<IDisposable?> BorrowMicAsync() =>
+        AndroidAudioRoute.SpeakerActive && !CarSession.Active
+            ? HeadsetMicLoan.TryTakeAsync(_context)
+            : Task.FromResult<IDisposable?>(null);
 
     private void Beep(Tone tone, int ms)
     {

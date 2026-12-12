@@ -3,7 +3,7 @@
 Changes that have shipped on GitHub but **not yet on Google Play**. When the next Play release is made, paste the
 block below into Play Console's release notes, then move the entry under "Play releases" and empty "Pending".
 
-**Last Play release:** 1.48 (code 51), closed Alpha (sent for review), 2026-12-09.
+**Last Play release:** 1.49 (code 52), closed Alpha (sent for review), 2026-12-11.
 **Bundle to upload next** is `NodeX-android-play.aab` from the latest GitHub release.
 
 Rules:
@@ -14,16 +14,17 @@ Rules:
 
 ## Pending
 
-1.49 (code 52), pending Google Play upload (2026-12-09).
+1.50 (code 53), pending Google Play upload (2026-12-12).
 
 ```
 <en-US>
-Favorites change color when their node is in use.
-Pick your own colors for favorites and for each theme (Settings, Appearance).
+A Bluetooth headset's push-to-talk button now uses the headset's microphone, even with the loudspeaker selected.
 </en-US>
 ```
 
 ## Play releases
+
+- 1.49 (code 52), 2026-12-11, closed Alpha only (sent for review). Notes sent: favorites change color when their node is in use; pick your own colors for favorites and each theme.
 
 - 1.48 (code 51), 2026-12-09, closed Alpha only (sent for review; covers 1.35-1.48). Notes sent:
 

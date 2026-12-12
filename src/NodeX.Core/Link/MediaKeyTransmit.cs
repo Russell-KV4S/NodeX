@@ -35,8 +35,23 @@ public static class MediaKeyTransmit
         return new(MediaKeyAction.Key);
     }
 
+    // One at a time: borrowing the headset microphone takes a moment, and a second press or a release must wait for it.
+    private static readonly SemaphoreSlim Gate = new(1, 1);
+
     /// <summary>Carries out one headset-button press on the transmit link and returns what happened.</summary>
-    public static async Task<MediaKeyDecision> ToggleAsync(NodeRuntime runtime)
+    /// <param name="borrowMic">
+    /// Called before keying to switch to the headset's microphone when the current audio route would not record from it
+    /// (Android with the loudspeaker selected). Returns null when there is nothing to switch; otherwise what it returns
+    /// is disposed when this over ends, however it ends.
+    /// </param>
+    public static async Task<MediaKeyDecision> ToggleAsync(NodeRuntime runtime, Func<Task<IDisposable?>>? borrowMic = null)
+    {
+        await Gate.WaitAsync().ConfigureAwait(false);
+        try { return await ToggleCoreAsync(runtime, borrowMic).ConfigureAwait(false); }
+        finally { Gate.Release(); }
+    }
+
+    private static async Task<MediaKeyDecision> ToggleCoreAsync(NodeRuntime runtime, Func<Task<IDisposable?>>? borrowMic)
     {
         var link = runtime.Link;
         var decision = Decide(
@@ -50,13 +65,26 @@ public static class MediaKeyTransmit
         switch (decision.Action)
         {
             case MediaKeyAction.Unkey:
-                await link.Ptt.SetPttStateAsync(false, PttSource.MediaKey);
+                await link.Ptt.SetPttStateAsync(false, PttSource.MediaKey).ConfigureAwait(false);
                 break;
 
             case MediaKeyAction.Key:
-                await link.Ptt.SetPttStateAsync(true, PttSource.MediaKey);
-                if (!link.Ptt.IsPttActive)
+                var loan = borrowMic == null ? null : await borrowMic().ConfigureAwait(false);
+                var ptt = link.Ptt;
+                void ReturnMic(bool keyed, PttSource source)
+                {
+                    if (keyed) return;
+                    ptt.PttStateChanged -= ReturnMic;
+                    loan?.Dispose();
+                }
+                if (loan != null) ptt.PttStateChanged += ReturnMic;
+
+                await ptt.SetPttStateAsync(true, PttSource.MediaKey).ConfigureAwait(false);
+                if (!ptt.IsPttActive)
+                {
+                    ReturnMic(false, PttSource.MediaKey);
                     return new(MediaKeyAction.Refuse, "This node is listen-only. Choose it as the transmit node to talk.");
+                }
                 break;
         }
         return decision;
@@ -65,13 +93,19 @@ public static class MediaKeyTransmit
     /// <summary>Releases any key that came from a media button (headset gone, link ending). Safe to call any time.</summary>
     public static async Task UnkeyAsync(NodeRuntime runtime)
     {
-        foreach (var link in runtime.Links)
+        // Behind a press that is still on its way, so a headset that just went away cannot be keyed after this.
+        await Gate.WaitAsync().ConfigureAwait(false);
+        try
         {
-            if (link.Ptt.IsPttActive && link.Ptt.CurrentSource == PttSource.MediaKey)
+            foreach (var link in runtime.Links)
             {
-                try { await link.Ptt.SetPttStateAsync(false, PttSource.MediaKey); }
-                catch (Exception) { /* the link is going away anyway */ }
+                if (link.Ptt.IsPttActive && link.Ptt.CurrentSource == PttSource.MediaKey)
+                {
+                    try { await link.Ptt.SetPttStateAsync(false, PttSource.MediaKey).ConfigureAwait(false); }
+                    catch (Exception) { /* the link is going away anyway */ }
+                }
             }
         }
+        finally { Gate.Release(); }
     }
 }

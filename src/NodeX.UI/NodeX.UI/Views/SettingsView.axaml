@@ -475,7 +475,7 @@
                         <CheckBox Content="Headset Play/Pause button is push-to-talk"
                                   IsChecked="{Binding MediaKeyPtt}" />
                         <TextBlock Classes="hint" Margin="28,-4,0,0" TextWrapping="Wrap"
-                                   Text="While linked, press the button on your Bluetooth headset or earbuds to go on air, and press again to stop (a headset button can't be held, so this is always tap to talk). You hear a beep when you start, a lower one when you stop, and a buzz if it was refused. It works with the screen off, keys only the transmit node, stops if the headset disconnects, and takes over that button from your music apps while linked. Check the node's links first: this can reach your RF station." />
+                                   Text="While linked, press the button on your Bluetooth headset or earbuds to go on air, and press again to stop (a headset button can't be held, so this is always tap to talk). It talks through the headset's microphone, even with the loudspeaker selected. You hear a beep when you start, a lower one when you stop, and a buzz if it was refused. It works with the screen off, keys only the transmit node, stops if the headset disconnects, and takes over that button from your music apps while linked. Check the node's links first: this can reach your RF station." />
                     </StackPanel>
 
                     <!-- Bluetooth (BLE) push-to-talk button (Android) -->

@@ -145,7 +145,7 @@ The options you see depend on your device. Save after choosing.
 
 - **Bluetooth button:** turn it on, press **Scan for buttons**, pick it, then **Set up button** and follow the prompts.
 - **Phone volume or headset button (Android):** press **Choose button**, then press the button. It works while NodeX is on screen.
-- **Headset Play/Pause (Android):** tick **Headset Play/Pause button is push-to-talk**. It is always tap to talk, and it works with the screen off.
+- **Headset Play/Pause (Android):** tick **Headset Play/Pause button is push-to-talk**. It is always tap to talk, it works with the screen off, and it talks through the headset's microphone even with the loudspeaker selected.
 - **Keyboard key, foot pedal or USB button (desktop):** press **Choose key**, then press it. It works while the NodeX window is in front.
 
 Desktop also has **Microphone** and **Speaker** choices. They apply the next time you connect. A headset avoids echo.

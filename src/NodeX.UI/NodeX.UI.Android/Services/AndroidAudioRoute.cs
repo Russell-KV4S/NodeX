@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using Android.Content;
 using Android.Media;
 using NodeX.Core.Diagnostics;
@@ -21,11 +22,19 @@ public static class AndroidAudioRoute
     /// <summary>Raised after the speaker/phone choice changes so playback can be rebuilt with the right stream.</summary>
     public static event Action? RouteChanged;
 
+    /// <summary>
+    /// Counts route choices, so a temporary switch (<see cref="HeadsetMicLoan"/>) can tell that a newer choice was
+    /// made meanwhile and must not be undone.
+    /// </summary>
+    public static int Choice => Volatile.Read(ref _choice);
+    private static int _choice;
+
     /// <summary>True = loudspeaker; false = Bluetooth headset if one is connected, else the earpiece.</summary>
     public static bool SetSpeaker(Context context, bool speaker)
     {
         var app = context.ApplicationContext ?? context;
         if (app.GetSystemService(Context.AudioService) is not AudioManager am) return false;
+        Interlocked.Increment(ref _choice);
 
         if (speaker)
         {
@@ -111,6 +120,7 @@ public static class AndroidAudioRoute
     {
         bool wasSpeaker = SpeakerActive;
         SpeakerActive = false;
+        Interlocked.Increment(ref _choice);
         var app = context.ApplicationContext ?? context;
         if (app.GetSystemService(Context.AudioService) is not AudioManager am) return;
 

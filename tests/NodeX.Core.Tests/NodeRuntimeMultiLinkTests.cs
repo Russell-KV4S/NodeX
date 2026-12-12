@@ -44,10 +44,10 @@ public class NodeRuntimeMultiLinkTests : IDisposable
         AttemptTimeout = TimeSpan.FromMilliseconds(400)
     };
 
-    private async Task<NodeRuntime> CreateAsync(bool quickKeepAlive = false, bool autoReconnect = true)
+    private async Task<NodeRuntime> CreateAsync(bool quickKeepAlive = false, bool autoReconnect = true, bool mediaKeyPtt = false)
     {
         var config = new NodeConfigService(new JsonFileSettingsStore(_settingsPath), _secrets);
-        await config.SaveAsync(new NodeSettings { NodeNumber = "55553", AutoReconnect = autoReconnect }, "pw");
+        await config.SaveAsync(new NodeSettings { NodeNumber = "55553", AutoReconnect = autoReconnect, MediaKeyPtt = mediaKeyPtt }, "pw");
 
         var resolver = new NodeResolution();
         foreach (var (node, remote) in _remotes) resolver.SetStaticOverride(node, remote.EndPoint);
@@ -116,6 +116,75 @@ public class NodeRuntimeMultiLinkTests : IDisposable
         await a.Ptt.SetPttStateAsync(true, PttSource.UiButton);
         Assert.True(a.Ptt.IsPttActive);
         await a.Ptt.SetPttStateAsync(false, PttSource.UiButton);
+    }
+
+    private sealed class MicLoan : IDisposable
+    {
+        public int Returned;
+        public void Dispose() => Returned++;
+    }
+
+    [Theory]
+    [InlineData(PttSource.MediaKey)]   // the headset button again
+    [InlineData(PttSource.UiButton)]   // the on-screen button, the time-out timer and so on
+    public async Task HeadsetButton_BorrowsTheHeadsetMic_AndReturnsItOnceWhenTheOverEnds(PttSource endedBy)
+    {
+        await using var rt = await CreateAsync(mediaKeyPtt: true);
+        var a = await LinkAsync(rt, "2000");
+        var loan = new MicLoan();
+        Task<IDisposable?> Borrow()
+        {
+            Assert.False(a.Ptt.IsPttActive);   // the mic is switched before going on air
+            return Task.FromResult<IDisposable?>(loan);
+        }
+
+        Assert.Equal(MediaKeyAction.Key, (await MediaKeyTransmit.ToggleAsync(rt, Borrow)).Action);
+        Assert.Equal(0, loan.Returned);
+
+        if (endedBy == PttSource.MediaKey) await MediaKeyTransmit.ToggleAsync(rt, Borrow);
+        else await a.Ptt.SetPttStateAsync(false, endedBy);
+        Assert.False(a.Ptt.IsPttActive);
+        Assert.Equal(1, loan.Returned);
+
+        await a.Ptt.SetPttStateAsync(true, PttSource.UiButton);
+        await a.Ptt.SetPttStateAsync(false, PttSource.UiButton);
+        Assert.Equal(1, loan.Returned);
+    }
+
+    [Fact]
+    public async Task HeadsetButton_ReturnsTheHeadsetMic_WhenTheKeyIsRefused()
+    {
+        await using var rt = await CreateAsync(mediaKeyPtt: true);
+        var a = await LinkAsync(rt, "2000");
+        var loan = new MicLoan();
+
+        var result = await MediaKeyTransmit.ToggleAsync(rt, () =>
+        {
+            a.Ptt.TransmitEnabled = false;   // changed while the headset was connecting
+            return Task.FromResult<IDisposable?>(loan);
+        });
+
+        Assert.Equal(MediaKeyAction.Refuse, result.Action);
+        Assert.Equal(1, loan.Returned);
+    }
+
+    [Fact]
+    public async Task HeadsetRelease_WhileTheMicIsStillConnecting_LeavesNothingOnAir()
+    {
+        await using var rt = await CreateAsync(mediaKeyPtt: true);
+        var a = await LinkAsync(rt, "2000");
+        var loan = new MicLoan();
+        var connecting = new TaskCompletionSource<IDisposable?>();
+
+        var press = MediaKeyTransmit.ToggleAsync(rt, () => connecting.Task);
+        var release = MediaKeyTransmit.UnkeyAsync(rt);   // headset gone
+        Assert.False(release.IsCompleted);
+        connecting.SetResult(loan);
+        await press;
+        await release;
+
+        Assert.False(a.Ptt.IsPttActive);
+        Assert.Equal(1, loan.Returned);
     }
 
     [Fact]
