@@ -3,7 +3,7 @@
 Changes that have shipped on GitHub but **not yet on Google Play**. When the next Play release is made, paste the
 block below into Play Console's release notes, then move the entry under "Play releases" and empty "Pending".
 
-**Last Play release:** 1.53 (code 56), closed Alpha (sent for review), 2026-12-12.
+**Last Play release:** 1.53 (code 56), production and closed Alpha (in review), 2026-12-13.
 **Bundle to upload next** is `NodeX-android-play.aab` from the latest GitHub release.
 
 Rules:
@@ -17,6 +17,17 @@ Rules:
 Nothing pending.
 
 ## Play releases
+
+- 1.53 (code 56), 2026-12-13, **first production release** (submitted for review; 177 countries plus rest of world; restarted the closed Alpha review of the same build). Notes sent:
+
+```
+<en-US>
+First public release of NodeX, a standalone AllStarLink node for your phone.
+Link to repeaters, hubs and nets, listen, and talk (amateur radio licence required).
+Push-to-talk on screen, headset or Bluetooth button. Favorites, node search and Android Auto listening.
+Needs an AllStarLink node number and password.
+</en-US>
+```
 
 - 1.53 (code 56), 2026-12-12, closed Alpha only (sent for review; restarted the 1.49 review; covers 1.50-1.53). Notes sent:
 
