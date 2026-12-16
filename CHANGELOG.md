@@ -1,5 +1,9 @@
 # Change log
 
+## 2026-12-16: 1.54 / code 57
+
+- **Radio screen no longer freezes after time in the background (Android):** the talking node did not move to the top or turn green, though audio played and the app responded. When Android destroys the activity in the background (the foreground service keeps the process alive), Avalonia 12.1.5 raises `Activated` for the rebuilt activity before it subscribes to it, so the view model stayed "backgrounded" with reordering and the RX timers off. `MainActivity.OnResume` now reports the resume itself (`AppServices.NotifyScreenResumed`). **Validation:** 1000 Core and 85 UI tests pass, Android builds; cause found by reading the code and Avalonia's source, **not yet reproduced or confirmed on a phone**.
+
 ## 2026-12-12: 1.53 / code 56
 
 - The Bluetooth button badge in the header shows a green dot when the button is connected (was cyan) and is labelled **BT PTT** (was BLE PTT), since classic buttons use it too.

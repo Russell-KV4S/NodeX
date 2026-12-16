@@ -98,6 +98,7 @@ public class MainActivity : AvaloniaMainActivity
     protected override void OnResume()
     {
         base.OnResume();
+        AppServices.NotifyScreenResumed();
         UpdateMicrophoneState();   // the user may have granted it in system settings meanwhile
         NodeForegroundService.RetryMicrophone();   // a link dialled from the car could not get the microphone until now
         MaybeAskBatteryExemption();

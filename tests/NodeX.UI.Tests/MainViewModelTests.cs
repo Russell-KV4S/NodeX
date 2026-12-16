@@ -345,6 +345,32 @@ public class MainViewModelTests
         Assert.Equal(["4000", "2000", "3000"], f.Vm.LinkItems.Select(l => l.Node).ToArray());
     }
 
+    /// <summary>Android rebuilt the activity: Avalonia sent Deactivated but never Activated, only OnResume ran.</summary>
+    [AvaloniaFact]
+    public async Task ScreenResumed_WithoutActivatedEvent_RestoresOrderingAndTimers()
+    {
+        await using var f = new Fixture();
+        await f.Vm.InitializeAsync();
+        await f.Connect("2000");
+        await f.Connect("3000");
+        await f.Connect("4000");
+
+        f.Vm.SetForeground(false);
+        await f.C.SendControlAsync(Iax2Protocol.ControlSubclass.AstControlKey);
+        await Until(() => f.Runtime.Connections.Single(c => c.Node == "4000").LastActivitySeq > 0);
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(f.Vm.MeterTimerRunning);
+
+        NodeX.UI.AppServices.NotifyScreenResumed();
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(f.Vm.MeterTimerRunning);
+        Assert.True(f.Vm.AgeTimerRunning);
+        Assert.Equal(["4000", "2000", "3000"], f.Vm.LinkItems.Select(l => l.Node).ToArray());
+
+        await f.B.SendControlAsync(Iax2Protocol.ControlSubclass.AstControlKey);
+        await Until(() => f.Vm.LinkItems[0].Node == "3000");
+    }
+
     private sealed class StationStatsHandler : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)

@@ -14,7 +14,13 @@ Rules:
 
 ## Pending
 
-Nothing pending.
+1.54 (code 57):
+
+```
+<en-US>
+Fixed: after NodeX had been in the background for a while, the Radio screen could stop showing who is talking (the node did not move to the top or turn green).
+</en-US>
+```
 
 ## Play releases
 

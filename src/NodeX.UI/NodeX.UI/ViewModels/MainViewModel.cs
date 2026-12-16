@@ -126,6 +126,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         _runtime.LinkActiveChanged -= OnLinkActiveChanged;
         AppServices.HardwarePtt.Pressed -= OnHardwarePtt;
         AppServices.DeepLinkReceived -= OnDeepLinkReceived;
+        AppServices.ScreenResumed -= OnScreenResumed;
         lock (BleHookGate)
         {
             _unhookBle?.Invoke();
@@ -1005,6 +1006,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         AppServices.AcknowledgeIdHandler = _acknowledgeId;
         AppServices.HardwarePtt.Pressed += OnHardwarePtt;
         AppServices.DeepLinkReceived += OnDeepLinkReceived;
+        AppServices.ScreenResumed += OnScreenResumed;
         HookBle();
 
         Cast = new CastViewModel(runtime, _castManager);
@@ -1074,6 +1076,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     }
 
     private void OnRegistrationChanged() => OnUi(ApplyRegistration);
+    private void OnScreenResumed() => OnUi(() => SetForeground(true));
     private void OnLocalStationChanged() => OnUi(ApplyLocalStation);
     private void OnCastNotice(string message) => LogActivity($"[CAST] {message}");
     private void OnCastStateChanged()

@@ -185,6 +185,17 @@ public static class AppServices
     /// <summary>Asks any attached main view to re-measure, re-arrange and repaint after resuming from the background.</summary>
     public static void RequestViewResumeRefresh() => ViewResumeRefreshRequested?.Invoke();
 
+    /// <summary>Raised by a platform head when its screen is in front again. See <see cref="NotifyScreenResumed"/>.</summary>
+    public static event Action? ScreenResumed;
+
+    /// <summary>
+    /// Android calls this from every <c>OnResume</c>. Avalonia's <c>Activated</c> event is not enough there: when the
+    /// system destroyed the activity in the background (the foreground service keeps the process alive), the rebuilt
+    /// activity is only subscribed after its <c>OnStart</c> has already raised it, so the app stayed "backgrounded"
+    /// with the Radio screen's ordering and RX timers off.
+    /// </summary>
+    public static void NotifyScreenResumed() => ScreenResumed?.Invoke();
+
     /// <summary>Delivers a <c>nodex://</c> URI from a platform head (Android intent, desktop protocol handler).</summary>
     public static void DeliverDeepLink(string? uri)
     {
