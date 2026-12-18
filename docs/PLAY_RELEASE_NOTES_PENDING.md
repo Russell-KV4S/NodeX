@@ -14,10 +14,11 @@ Rules:
 
 ## Pending
 
-1.54 (code 57):
+1.54-1.55 (code 58):
 
 ```
 <en-US>
+Audio Replay now saves muted nodes too, so you can replay what you missed.
 Fixed: after NodeX had been in the background for a while, the Radio screen could stop showing who is talking (the node did not move to the top or turn green).
 </en-US>
 ```

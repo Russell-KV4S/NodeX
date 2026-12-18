@@ -566,6 +566,23 @@ public class NodeAudioEngineTests
     }
 
     [Fact]
+    public async Task Muted_StillHandsAudioToReplayRecording()
+    {
+        var ch = new FakeChannel();
+        var dev = new FakeDevice();
+        await using var engine = new NodeAudioEngine(ch, dev) { Muted = true };
+        bool recorded = false;
+        engine.RxFrameDecoded += f => { if (f.Span.ContainsAnyExcept((short)0)) recorded = true; };
+        engine.Start();
+
+        byte code = G711Ulaw.EncodeSample(8000);
+        for (int i = 0; i < 6; i++) ch.Receive((ushort)(i * 20), Enumerable.Repeat(code, 160).ToArray());
+
+        await WaitUntil(() => recorded);
+        lock (dev.Played) Assert.Empty(dev.Played);
+    }
+
+    [Fact]
     public async Task Muted_WithKeepAlive_WritesSilenceInsteadOfAudio()
     {
         var ch = new FakeChannel();

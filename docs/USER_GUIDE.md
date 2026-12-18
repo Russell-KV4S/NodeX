@@ -195,7 +195,7 @@ Casting works with **Cast App ID** left blank. The full TV dashboard needs your 
 
 ## Audio replay
 
-Press the replay button at the top to hear what you received or sent. **Select** lets you combine clips into one file, and **↗** shares a clip (on desktop, it opens the file's folder). Clips stay on your device, and replaying never transmits.
+Press the replay button at the top to hear what you received or sent. **Select** lets you combine clips into one file, and **↗** shares a clip (on desktop, it opens the file's folder). Audio from muted nodes is saved too, so you can replay what you missed. Clips stay on your device, and replaying never transmits.
 
 ## Troubleshooting
 

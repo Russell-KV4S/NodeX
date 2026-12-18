@@ -198,7 +198,7 @@ public sealed class NodeAudioEngine : IAsyncDisposable
     /// <summary>
     /// When true, received audio is still decoded, metered and reported (<see cref="RemoteAudioActiveChanged"/>) but
     /// not played: silence goes to the device instead (only when <see cref="NodeAudioEngineOptions.KeepAudioPipelineAlive"/>
-    /// is on). Used to silence one link while several are connected.
+    /// is on). It is still reported to <see cref="RxFrameDecoded"/>, so Audio Replay saves it. Used to silence one link while several are connected.
     /// </summary>
     public bool Muted
     {
@@ -235,7 +235,7 @@ public sealed class NodeAudioEngine : IAsyncDisposable
     /// <summary>Raised when received audio starts (true) or the jitter buffer drains (false).</summary>
     public event Action<bool>? RemoteAudioActiveChanged;
 
-    /// <summary>Raised on the playout thread for each 20 ms unmuted frame before RX gain (zero allocation when unsubscribed).</summary>
+    /// <summary>Raised on the playout thread for each 20 ms frame, muted or not, before RX gain (zero allocation when unsubscribed).</summary>
     public event Action<ReadOnlyMemory<short>>? RxFrameDecoded;
 
     /// <summary>Raised on the playout thread for each 20 ms unmuted active-speech frame after RX gain/auto-level (for Chromecast).</summary>
@@ -534,7 +534,7 @@ public sealed class NodeAudioEngine : IAsyncDisposable
         if (hasAudio) SetRemoteAudioActive(true);
         else if (JitterBuffer.IsPriming) SetRemoteAudioActive(false);
 
-        if (!Muted && RxFrameDecoded is { } rxHandler)
+        if (RxFrameDecoded is { } rxHandler)
             rxHandler(frame);
 
         if (hasAudio) _rxProcessor.Process(frame);

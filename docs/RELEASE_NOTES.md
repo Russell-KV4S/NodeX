@@ -1,3 +1,9 @@
+NodeX 1.55 saves **muted nodes in Audio Replay**: Mute now only silences the speaker, so you can replay what you missed. Muted clips count toward the clip limit (change it in Settings).
+
+Automated builds, 1001 Core tests and 85 headless UI tests pass. **Not yet confirmed on a phone.** A sideloaded APK will not install over the Google Play version, or the other way round; uninstall one first.
+
+**From 1.54**
+
 NodeX 1.54 fixes the **Radio screen appearing frozen after NodeX has been in the background for a while** (Android): you could hear someone talking, but their node did not move to the top or turn green.
 
 Automated builds, 1000 Core tests and 85 headless UI tests pass. **Not yet confirmed on a phone.** A sideloaded APK will not install over the Google Play version, or the other way round; uninstall one first.
