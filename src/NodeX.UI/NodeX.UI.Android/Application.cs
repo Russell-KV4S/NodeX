@@ -35,7 +35,11 @@ namespace NodeX.UI.Android
 #pragma warning disable CA1422
                     : info.VersionCode;
 #pragma warning restore CA1422
-                string edition = NodeX.Core.BuildFlavor.CarTalkAllowed ? "Full · GitHub" : "Google Play";
+#if PLAY_STORE
+                const string edition = "Google Play";
+#else
+                const string edition = "Full · GitHub";
+#endif
                 return $"{info.VersionName} ({code}) · {edition}";
             }
             catch (System.Exception) { return null; }

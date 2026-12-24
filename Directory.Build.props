@@ -12,7 +12,7 @@
   -->
   <PropertyGroup>
     <NodeXVersion>1.55</NodeXVersion>
-    <NodeXVersionCode>58</NodeXVersionCode>
+    <NodeXVersionCode>59</NodeXVersionCode>
     <Version>$(NodeXVersion)</Version>
     <NodeXBuildRoot Condition="'$(NODEX_BUILD_ROOT)' != ''">$([MSBuild]::EnsureTrailingSlash('$(NODEX_BUILD_ROOT)'))</NodeXBuildRoot>
     <NodeXBuildRoot Condition="'$(NodeXBuildRoot)' == ''">$([System.Environment]::GetFolderPath(SpecialFolder.LocalApplicationData))\NodeX\build\</NodeXBuildRoot>
@@ -21,8 +21,14 @@
     <BaseOutputPath>$(NodeXBuildRoot)bin\$(MSBuildProjectName)\</BaseOutputPath>
   </PropertyGroup>
 
-  <!-- Google Play edition: dotnet publish ... -p:PlayStore=true (no transmit from the car). See docs/RELEASING.md. -->
+  <!-- Google Play edition: dotnet publish ... -p:PlayStore=true (no transmit from the car,
+       unless -p:PlayCarTalk=true is added). See docs/RELEASING.md. -->
   <PropertyGroup Condition="'$(PlayStore)' == 'true'">
     <DefineConstants>$(DefineConstants);PLAY_STORE</DefineConstants>
+  </PropertyGroup>
+
+  <!-- Play submission with car transmit: Play packaging (no sideload updater) plus Android Auto Talk. -->
+  <PropertyGroup Condition="'$(PlayStore)' == 'true' and '$(PlayCarTalk)' == 'true'">
+    <DefineConstants>$(DefineConstants);PLAY_CAR_TALK</DefineConstants>
   </PropertyGroup>
 </Project>
