@@ -1,5 +1,9 @@
 # Change log
 
+## 2026-12-27: 1.57 / code 61
+
+- **Favorites in use show again:** AllStarLink replaced its Keyed Nodes page with one that loads its table by script, so no favorite was marked. NodeX now reads the feed behind that page (`api.allstarlink.org/v1/stats/keyed`). Reported by Dave.
+
 ## 2026-12-26: 1.56 / code 60
 
 - **Less Bluetooth button logging:** a button that is switched off or out of range is now logged once, not on every retry (about every 40 seconds). NodeX keeps trying, and logs again if it fails after having connected. Code 59 was used by the Play car-transmit trial build. **Validation:** 1002 Core tests; **not yet tried on a phone**.

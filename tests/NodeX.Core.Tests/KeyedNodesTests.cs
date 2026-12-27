@@ -6,14 +6,11 @@ namespace NodeX.Core.Tests;
 
 public class KeyedNodesTests
 {
-    // Two rows in the shape the live page used on 2026-12-09.
+    // The shape the live feed used on 2026-12-27: node numbers as numbers, links as strings.
     private const string Page = """
-        <table><thead><tr><th>Node</th><th>Connected Nodes</th></tr></thead><tbody>
-        <tr> <td><a href="/stats/62810">62810</a></td> <td><a target="_blank" href="/stats/62810/networkMap">Bubble</a></td>
-             <td><a href="/stats/byCallsign?callsign=KJ4SI">KJ4SI</td> <td>147.255</td> <td>94.8hz</td> <td>petros</td>
-             <td> <a href="/stats/41970">41970</a> <a href="/stats/591275">591275</a> </td> </tr>
-        <tr> <td><a href="/stats/607931">607931</a></td> <td></td> <td> </td> </tr>
-        </tbody></table>
+        {"generated_at":"2026-12-27T16:51:55Z","count":2,"nodes":[
+        {"node":62810,"callsign":"KJ4SI","links":["41970","591275","N9BYI"]},
+        {"node":607931,"callsign":"","links":[]}]}
         """;
 
     private sealed class Fake(Func<HttpResponseMessage> reply) : HttpMessageHandler
@@ -53,6 +50,18 @@ public class KeyedNodesTests
 
         now += TimeSpan.FromMinutes(2);
         Assert.False(keyed.IsActive("41970"));
+    }
+
+    [Theory]
+    [InlineData("<html><tbody id=\"keyed-body\"></tbody></html>")]
+    [InlineData("[]")]
+    [InlineData("{\"error\":\"busy\"}")]
+    public async Task An_unreadable_reply_is_ignored(string body)
+    {
+        var keyed = new KeyedNodes(new HttpClient(new Fake(() =>
+            new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body) })));
+        await keyed.RefreshAsync();
+        Assert.False(keyed.IsActive("62810"));
     }
 
     [Fact]

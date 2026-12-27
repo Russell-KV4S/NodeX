@@ -14,10 +14,11 @@ Rules:
 
 ## Pending
 
-1.54-1.56 (code 60). If the car-transmit trial (1.55, code 59, in review) is approved, these 1.54-1.55 lines are already on Play.
+1.54-1.57 (code 61). If the car-transmit trial (1.55, code 59, in review) is approved, the 1.54-1.55 lines are already on Play.
 
 ```
 <en-US>
+Fixed: favorites in use are marked again.
 A Bluetooth PTT button that is off is now logged once, not every 40 seconds.
 Audio Replay now saves muted nodes too, so you can replay what you missed.
 Fixed: after NodeX had been in the background for a while, the Radio screen could stop showing who is talking (the node did not move to the top or turn green).

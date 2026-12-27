@@ -21,7 +21,7 @@ public class ActiveFavoriteUiTests
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) =>
             Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent("""<table><tr><td><a href="/stats/2000">2000</a></td></tr></table>""")
+                Content = new StringContent("""{"nodes":[{"node":2000,"links":[]}]}""")
             });
     }
 
