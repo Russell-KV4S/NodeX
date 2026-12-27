@@ -128,6 +128,8 @@ public sealed class BlePttManager : IBluetoothPttService
     private async Task ConnectLoopAsync(BlePttProfile profile, CancellationToken ct)
     {
         int delaySeconds = 2;
+        // A button that is switched off fails every retry: say so once, then stay quiet until it has connected again.
+        bool failureLogged = false;
         try
         {
             while (!ct.IsCancellationRequested)
@@ -136,6 +138,7 @@ public sealed class BlePttManager : IBluetoothPttService
                     && string.Equals(_transport.ConnectedAddress, profile.DeviceAddress, StringComparison.OrdinalIgnoreCase)))
                 {
                     delaySeconds = 2;
+                    failureLogged = false;
                     await Task.Delay(TimeSpan.FromSeconds(2), ct);
                     continue;
                 }
@@ -146,11 +149,14 @@ public sealed class BlePttManager : IBluetoothPttService
                 {
                     await _transport.ConnectAsync(profile.DeviceAddress, ct);
                     delaySeconds = 2;
+                    failureLogged = false;
                 }
                 catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
                 catch (Exception ex)
                 {
-                    Notice?.Invoke($"BT PTT: could not connect to {profile.DeviceName}: {ex.Message}");
+                    if (!failureLogged)
+                        Notice?.Invoke($"BT PTT: could not connect to {profile.DeviceName}: {ex.Message} Still trying.");
+                    failureLogged = true;
                     delaySeconds = Math.Min(delaySeconds * 2, 30);
                 }
                 finally
