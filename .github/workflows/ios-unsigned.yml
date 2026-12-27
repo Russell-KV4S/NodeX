@@ -1,0 +1,60 @@
+name: iOS unsigned IPA
+
+# Manual only. Builds an unsigned .ipa for sideloading (Sideloadly, AltStore, SideStore re-sign it with the
+# tester's own Apple Account). No Apple account or secrets. Nothing is released; the .ipa is a run artifact.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      # The iOS workload and Xcode must agree on major.minor: workload set 10.0.401 is .NET for iOS 26.5,
+      # which asks for Xcode 26.6. Move both together.
+      - name: Select Xcode and install the iOS workload
+        run: |
+          sudo xcode-select -s /Applications/Xcode_26.6.app
+          xcodebuild -version
+          dotnet --version
+          dotnet workload install ios --version 10.0.401
+
+      - name: Stamp the shared version into Info.plist
+        run: |
+          version=$(sed -n 's/.*<NodeXVersion>\(.*\)<\/NodeXVersion>.*/\1/p' Directory.Build.props)
+          code=$(sed -n 's/.*<NodeXVersionCode>\(.*\)<\/NodeXVersionCode>.*/\1/p' Directory.Build.props)
+          plist=src/NodeX.UI/NodeX.UI.iOS/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $version" "$plist"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $code" "$plist"
+          echo "NODEX_VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Build for device, unsigned
+        env:
+          NODEX_BUILD_ROOT: ${{ runner.temp }}/nodex-build
+        run: >
+          dotnet build src/NodeX.UI/NodeX.UI.iOS -c Release -r ios-arm64 --nologo
+          -p:EnableCodeSigning=false -p:_RequireCodeSigning=false
+
+      - name: Package the .ipa
+        run: |
+          app=$(find "$RUNNER_TEMP/nodex-build/bin" -type d -name '*.app' -path '*ios-arm64*' | head -1)
+          test -n "$app"
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$app" "$RUNNER_TEMP/ipa/Payload/"
+          cd "$RUNNER_TEMP/ipa"
+          zip -qry "NodeX-$NODEX_VERSION-ios-unsigned.ipa" Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NodeX-ios-unsigned
+          path: ${{ runner.temp }}/ipa/*.ipa
+          if-no-files-found: error
+          retention-days: 30
