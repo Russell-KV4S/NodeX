@@ -1,5 +1,9 @@
 # Change log
 
+## 2026-12-26: 1.56 / code 60
+
+- **Less Bluetooth button logging:** a button that is switched off or out of range is now logged once, not on every retry (about every 40 seconds). NodeX keeps trying, and logs again if it fails after having connected. Code 59 was used by the Play car-transmit trial build. **Validation:** 1002 Core tests; **not yet tried on a phone**.
+
 ## 2026-12-17: 1.55 / code 58
 
 - **Audio Replay now saves muted nodes:** received overs from a muted node were not recorded. Mute now only silences playback (and keeps that node out of Cast audio and the recent-activity sort). Muted clips count toward the clip limit.
