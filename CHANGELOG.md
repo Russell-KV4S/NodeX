@@ -1,5 +1,9 @@
 # Change log
 
+## Unreleased
+
+- **Remove on the private node edit screen:** the **✎** button beside a private node opened a form with no way to delete it. Asked for by Dave.
+
 ## 2026-12-27: 1.57 / code 61
 
 - **Favorites in use show again:** AllStarLink replaced its Keyed Nodes page with one that loads its table by script, so no favorite was marked. NodeX now reads the feed behind that page (`api.allstarlink.org/v1/stats/keyed`). Reported by Dave.

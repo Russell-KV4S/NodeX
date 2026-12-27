@@ -145,7 +145,30 @@ public class PrivateNodesUiTests
         Assert.Equal(savedBefore, f.Store.Current.PrivateNodes.Count);
     }
 
+    [AvaloniaFact]
+    public async Task EditForm_Remove_DeletesTheSavedNode_EvenAfterTheNumberWasRetyped()
+    {
+        await using var f = new Fixture();
+        await f.Vm.InitializeAsync();
+        Dispatcher.UIThread.RunJobs();
+
+        f.Vm.OpenPrivateNodes();
+        f.Vm.PrivateNodes.OpenEdit(f.Store.Current.PrivateNodes[0]);
+        Assert.True(f.Vm.PrivateNodes.IsEditingExisting);
+        f.Vm.PrivateNodes.NodeInput = "1998";   // an unsaved change must not alter what is removed
+
+        await f.Vm.PrivateNodes.RemoveEditingCommand.ExecuteAsync(null);
+
+        Assert.Empty(f.Store.Current.PrivateNodes);
+        Assert.Empty(f.Vm.PrivateFavoriteNodes);
+        Assert.Equal(0, f.Vm.PrivateNodes.Mode);
+        Assert.False(f.Vm.PrivateNodes.IsEditingExisting);
+        Assert.Contains("Removed private node 1999", f.Vm.PrivateNodes.StatusText);
+    }
+
     [AvaloniaTheory]
+    [InlineData("Dark", 1.0, 420, 860, 3)]
+    [InlineData("Light", 1.5, 360, 740, 3)]
     [InlineData("Dark", 1.0, 420, 860, 0)]
     [InlineData("Light", 1.5, 420, 860, 1)]
     [InlineData("HighContrast", 1.5, 1050, 760, 1)]
@@ -162,7 +185,8 @@ public class PrivateNodesUiTests
         else
         {
             f.Vm.OpenPrivateNodes();
-            f.Vm.PrivateNodes.OpenShare(f.Store.Current.PrivateNodes[0]);
+            if (mode == 2) f.Vm.PrivateNodes.OpenShare(f.Store.Current.PrivateNodes[0]);
+            else f.Vm.PrivateNodes.OpenEdit(f.Store.Current.PrivateNodes[0]);
         }
 
         var view = new MainView { DataContext = f.Vm };
@@ -177,6 +201,13 @@ public class PrivateNodesUiTests
             Assert.NotNull(bitmap);
             Assert.Equal(width, bitmap!.PixelSize.Width);
             Assert.Equal(height, bitmap.PixelSize.Height);
+            var output = Environment.GetEnvironmentVariable("NODEX_SCREENSHOT_DIR");
+            if (mode == 3 && !string.IsNullOrWhiteSpace(output))
+            {
+                Directory.CreateDirectory(output);
+                using var file = File.Create(Path.Combine(output, $"private-edit-{theme}-{width}.png"));
+                bitmap.Save(file, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
+            }
         }
         finally
         {
