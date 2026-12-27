@@ -179,7 +179,7 @@ On Android, allow notifications and consider the battery exemption so links stay
 
 ## Android Auto
 
-NodeX appears in the car as a media app with your active links and favorites.
+NodeX appears in the car as a media app with your active links and favorites. Not showing up, or something not working there? See [NodeX and Android Auto](ANDROID_AUTO.md).
 
 - In the car, you can listen, switch between nodes, mute and disconnect.
 - **Android Auto: hear nodes over the car radio** lets node audio cut in over the radio or another app.
