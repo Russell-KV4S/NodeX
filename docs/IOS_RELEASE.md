@@ -1,9 +1,9 @@
 # iOS release / TestFlight handover
 
-**Status (2026-11-06): not started by the owner.** The owner has no Mac and chose not to pay for the Apple Developer Program ($99/year). The iOS head compiles and is prepared for release, but it has **never been built into an `.ipa` or run on a device**. This file is for anyone (a future contributor, or the owner later) who wants to pick it up.
+**Status (2026-12-26): no Apple account, no TestFlight.** The owner has no Mac, chose not to pay for the Apple Developer Program ($99/year) and may leave iOS to someone else. A manual GitHub Actions workflow, [`ios-unsigned.yml`](../.github/workflows/ios-unsigned.yml), now builds an unsigned `.ipa` for [sideloading](IOS_SIDELOAD.md); it has **never been run on a device**. This file is for anyone (a future contributor, or the owner later) who wants to pick it up.
 
 ## What is already done in the repo
-- `src/NodeX.UI/NodeX.UI.iOS/Info.plist`: bundle ID `com.kv4s.nodex` (same as Android), display name `NodeX`, version 1.15 / build 17 (kept in step with Android), `arm64`, `ITSAppUsesNonExemptEncryption=false`, `XSAppIconAssets` pointing at the icon set, microphone and Bluetooth usage strings, background modes `audio` and `bluetooth-central`.
+- `src/NodeX.UI/NodeX.UI.iOS/Info.plist`: bundle ID `com.kv4s.nodex` (same as Android), display name `NodeX`, version 1.15 / build 17 in the file (the unsigned workflow stamps the current version over it; do the same, or update it, before any other build), `arm64`, `ITSAppUsesNonExemptEncryption=false`, `XSAppIconAssets` pointing at the icon set, microphone and Bluetooth usage strings, background modes `audio` and `bluetooth-central`.
 - `Resources/Assets.xcassets/AppIcon.appiconset`: 1024x1024 RGB icon (no alpha, which Apple requires) made from `branding/exports/nodex-app-icon-1024.png`. **Unproven:** the asset catalog is only compiled on a Mac, so the first Mac build may need fixes here.
 - `dotnet build src/NodeX.UI/NodeX.UI.iOS` passes on Windows (compile check only).
 
@@ -25,7 +25,7 @@ xcrun altool --upload-app -f <app>.ipa -t ios --apiKey <key id> --apiIssuer <iss
 ```
 These exact property names are from the .NET iOS docs and are **unverified for this project**. Bump `CFBundleVersion` for every upload (Apple rejects a repeated build number). Apple processes the build for roughly 15 to 30 minutes, then it appears in TestFlight; internal testers (up to 100 App Store Connect users) need no Apple review.
 
-A GitHub Actions workflow was planned (build, sign from secrets, upload to TestFlight) but **not written**, because it cannot be tested without an Apple account.
+A workflow that signs and uploads to TestFlight is **not written**, because it cannot be tested without an Apple account. The unsigned build (`ios-unsigned.yml`) is a starting point for it.
 
 ## Known iOS gaps (see PROJECT_SPEC.md sections 7 and 20)
 - Audio (`AVAudioEngine`, `IosAudioSessionManager`) has never run on hardware; simultaneous engines for multi-node are an unverified assumption.

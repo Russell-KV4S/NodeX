@@ -78,7 +78,7 @@ NodeX is young. This table says what has actually been tested.
 | **Android Auto** | Earlier DHU use succeeded. The latest Play report found missing car PTT (listen-only by design there) and an icon regression, fixed in 1.16 but awaiting a car check. Individual voice/focus/cold-start cases still need recording. |
 | **Chromecast** | Pure-.NET discovery, CASTV2 streaming, zero-config LAN WAV fallback (`CC1AD845`) and 10-foot TV receiver (`docs/cast/`) coded and covered by Core/headless UI tests; physical Chromecast hardware & Cast Console App ID verification pending. |
 | **Linux / macOS** | Audio backend written (PortAudio); tested only with a small test program on a Raspberry Pi. The full app has not been run there. |
-| **iOS** | Compiles. Never run on a device; no release planned. See [`docs/IOS_RELEASE.md`](docs/IOS_RELEASE.md) if you want to pick it up. |
+| **iOS** | Compiles, and an unsigned test `.ipa` can be built for [sideloading](docs/IOS_SIDELOAD.md). Never run on a device; no release planned. See [`docs/IOS_RELEASE.md`](docs/IOS_RELEASE.md) if you want to pick it up. |
 
 Details of what is and is not verified are in [`docs/LIVE_VALIDATION.md`](docs/LIVE_VALIDATION.md) and §2 and §14 of [`PROJECT_SPEC.md`](PROJECT_SPEC.md).
 
