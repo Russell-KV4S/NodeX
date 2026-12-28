@@ -46,6 +46,21 @@ public class BlePttTests
 
     private static readonly BlePttProfile Profile = new("AA:BB", "Button", Char1, "01", "00");
 
+    [Fact]
+    public async Task Manager_ButtonThatStaysOff_LogsTheFailureOnce()
+    {
+        var t = new FakeTransport { FailConnect = true };
+        await using var manager = new BlePttManager(t);
+        int notices = 0;
+        manager.Notice += _ => Interlocked.Increment(ref notices);
+
+        manager.SetProfile(Profile);
+        for (int i = 0; i < 400 && Volatile.Read(ref t.ConnectCalls) < 2; i++) await Task.Delay(20);
+
+        Assert.True(t.ConnectCalls >= 2);
+        Assert.Equal(1, notices);
+    }
+
     // ----- classic (serial) buttons -----
 
     private static readonly BlePttProfile Serial = new("spp:AA:BB", "Mic", BleDeviceInfo.SerialChannel,

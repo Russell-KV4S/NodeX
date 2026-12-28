@@ -16,7 +16,7 @@ How the switch works: `BuildFlavor.CarTalkAllowed` (`src/NodeX.Core/BuildFlavor.
 
 ## Play build with car transmit (branch `play-car-talk`)
 
-A trial submission of the full car features to Google Play: `-p:PlayStore=true -p:PlayCarTalk=true`. It keeps the Play packaging (no sideload updater, no install permission) and turns Android Auto Talk and wheel talk on (still off in Settings until the user enables them). `main` is unchanged and still builds the listen-only Play edition. If Google rejects it, go back to `main` and release a listen-only bundle with a version code above 59.
+A trial submission of the full car features to Google Play: `-p:PlayStore=true -p:PlayCarTalk=true`. It keeps the Play packaging (no sideload updater, no install permission) and turns Android Auto Talk and wheel talk on (still off in Settings until the user enables them). `main` is unchanged and still builds the listen-only Play edition. Code 59 was rejected on 2026-12-27 for a car screen line that sent the driver to the phone (not for car talk); code 62 is the resubmission with that wording removed. If Google rejects car talk, go back to `main` and release a listen-only bundle with a higher version code than the last upload.
 
 ## Build commands
 

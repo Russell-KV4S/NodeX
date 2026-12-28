@@ -389,6 +389,11 @@
                 <!-- Add / Edit / Confirm footer -->
                 <WrapPanel IsVisible="{Binding IsFormMode}" Orientation="Horizontal" HorizontalAlignment="Right"
                            ItemSpacing="8" LineSpacing="8">
+                    <Button Content="Remove" Command="{Binding RemoveEditingCommand}"
+                            IsVisible="{Binding IsEditingExisting}"
+                            AutomationProperties.Name="Remove this private node"
+                            Foreground="{DynamicResource TxRedBrush}"
+                            Padding="14,8" CornerRadius="8" />
                     <Button Content="{Binding CancelButtonText}" Command="{Binding BackCommand}"
                             Padding="14,8" CornerRadius="8" />
                     <Button Content="Save" Command="{Binding SaveCommand}"

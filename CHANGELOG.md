@@ -1,5 +1,18 @@
 # Change log
 
+## Unreleased
+
+- **Remove on the private node edit screen:** the **✎** button beside a private node opened a form with no way to delete it. Asked for by Dave.
+- **Car screens no longer send the driver to the phone:** Google Play rejected 1.55 (code 59) for "No favourites yet. Add them in NodeX on your phone." That line, the setup messages and the Talk refusals no longer mention the phone.
+
+## 2026-12-27: 1.57 / code 61
+
+- **Favorites in use show again:** AllStarLink replaced its Keyed Nodes page with one that loads its table by script, so no favorite was marked. NodeX now reads the feed behind that page (`api.allstarlink.org/v1/stats/keyed`). Reported by Dave.
+
+## 2026-12-26: 1.56 / code 60
+
+- **Less Bluetooth button logging:** a button that is switched off or out of range is now logged once, not on every retry (about every 40 seconds). NodeX keeps trying, and logs again if it fails after having connected. Code 59 was used by the Play car-transmit trial build. **Validation:** 1002 Core tests; **not yet tried on a phone**.
+
 ## 2026-12-17: 1.55 / code 58
 
 - **Audio Replay now saves muted nodes:** received overs from a muted node were not recorded. Mute now only silences playback (and keeps that node out of Cast audio and the recent-activity sort). Muted clips count toward the clip limit.

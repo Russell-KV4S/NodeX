@@ -101,6 +101,8 @@ Use this for a node that you reach directly by address, such as a club hub or a 
 
 You can also type `1999@host:4569` straight into the Connect box.
 
+To delete a private node, open the private node list and press **Remove**, or press **✎** beside it and then **Remove**.
+
 If the other server hangs up at once, its owner may need to add your node to `[nodes]` in `rpt.conf`. Press **Show help** on the private node screen to get the exact line to send them. NodeX logs in as IAX user `radio` with no secret. Servers that require their own username and password are not supported.
 
 ## Settings reference
@@ -179,7 +181,7 @@ On Android, allow notifications and consider the battery exemption so links stay
 
 ## Android Auto
 
-NodeX appears in the car as a media app with your active links and favorites.
+NodeX appears in the car as a media app with your active links and favorites. Not showing up, or something not working there? See [NodeX and Android Auto](ANDROID_AUTO.md).
 
 - In the car, you can listen, switch between nodes, mute and disconnect.
 - **Android Auto: hear nodes over the car radio** lets node audio cut in over the radio or another app.

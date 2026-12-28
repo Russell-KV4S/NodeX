@@ -49,5 +49,7 @@ public class CarTransmitTests
         };
         Assert.Equal(CarTalkAction.Refuse, d.Action);
         Assert.False(string.IsNullOrWhiteSpace(d.Message));
+        // Google Play rejects car screens that send the driver to the phone.
+        Assert.DoesNotMatch(@"(?i)\bphone\b", d.Message);
     }
 }

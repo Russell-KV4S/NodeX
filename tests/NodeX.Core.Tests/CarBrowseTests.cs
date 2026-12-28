@@ -26,6 +26,8 @@ public class CarBrowseTests
         var only = Assert.Single(items);
         Assert.False(only.Playable);
         Assert.Equal(CarBrowse.NoFavoritesId, only.MediaId);
+        // Google Play rejects car screens that send the driver to the phone.
+        Assert.DoesNotContain("phone", only.Title, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]

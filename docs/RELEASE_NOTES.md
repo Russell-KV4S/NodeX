@@ -1,3 +1,15 @@
+NodeX 1.57 **marks your favorites in use again**. AllStarLink changed its Keyed Nodes page, so no favorite was lighting up.
+
+Automated builds, 1005 Core tests and 85 headless UI tests pass, and the new feed was read live. **Not yet tried on a phone.** A sideloaded APK will not install over the Google Play version, or the other way round; uninstall one first.
+
+**From 1.56**
+
+NodeX 1.56 **quiets the activity log** when a Bluetooth push-to-talk button is switched off: one "could not connect" line instead of one every 40 seconds. NodeX still keeps trying to connect.
+
+Automated builds, 1002 Core tests and 85 headless UI tests pass. **Not yet tried on a phone.** A sideloaded APK will not install over the Google Play version, or the other way round; uninstall one first.
+
+**From 1.55**
+
 NodeX 1.55 saves **muted nodes in Audio Replay**: Mute now only silences the speaker, so you can replay what you missed. Muted clips count toward the clip limit (change it in Settings).
 
 Automated builds, 1001 Core tests and 85 headless UI tests pass. **Not yet confirmed on a phone.** A sideloaded APK will not install over the Google Play version, or the other way round; uninstall one first.

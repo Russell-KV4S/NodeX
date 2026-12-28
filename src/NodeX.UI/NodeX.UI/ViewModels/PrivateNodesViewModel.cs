@@ -590,6 +590,21 @@ public sealed partial class PrivateNodesViewModel : ViewModelBase
         }
     }
 
+    /// <summary>Removes the saved node open on the edit form, whatever has been typed into the form since.</summary>
+    [RelayCommand]
+    private async Task RemoveEditingAsync()
+    {
+        if (_editingOriginal is not { } entry) return;
+        CancelPoke();
+        await RemoveRowAsync(entry);
+        if (Items.Any(r => r.Entry.Key == entry.Key)) return;   // not removed: stay on the form
+
+        _editingOriginal = null;
+        IsEditingExisting = false;
+        ErrorText = "";
+        Mode = 0;
+    }
+
     private void CancelPoke()
     {
         _pokeCts?.Cancel();
