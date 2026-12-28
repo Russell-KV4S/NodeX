@@ -4,7 +4,7 @@ Changes that have shipped on GitHub but **not yet on Google Play**. When the nex
 block below into Play Console's release notes, then move the entry under "Play releases" and empty "Pending".
 
 **Last Play release:** 1.53 (code 56), production and closed Alpha (in review), 2026-12-13.
-**Bundle to upload next** is `NodeX-android-play.aab` from the latest GitHub release.
+**Bundle to upload next** is the car-talk build 1.57 (code 62) from branch `play-car-talk`, resubmitting after code 59 was rejected (2026-12-27). Do not upload the 1.57 release's `NodeX-android-play.aab`: it still has the line Google rejected.
 
 Rules:
 - Play limit is **500 characters per language**; Re-count after every edit (`wc -m`).
@@ -14,14 +14,15 @@ Rules:
 
 ## Pending
 
-1.54-1.57 (code 61). If the car-transmit trial (1.55, code 59, in review) is approved, the 1.54-1.55 lines are already on Play.
+1.54-1.57, for the car-talk resubmission (code 62). The car-talk line only applies to that build.
 
 ```
 <en-US>
+New: talk from Android Auto with the Talk button or a steering-wheel button (off until you turn it on in Settings).
+Audio Replay now saves muted nodes too.
 Fixed: favorites in use are marked again.
-A Bluetooth PTT button that is off is now logged once, not every 40 seconds.
-Audio Replay now saves muted nodes too, so you can replay what you missed.
-Fixed: after NodeX had been in the background for a while, the Radio screen could stop showing who is talking (the node did not move to the top or turn green).
+Fixed: the Radio screen could stop showing who is talking after time in the background.
+A switched-off Bluetooth PTT button is no longer logged every 40 seconds.
 </en-US>
 ```
 
