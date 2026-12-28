@@ -181,7 +181,7 @@ public static class CarBrowse
         }
 
         if (items.Count == 0)
-            items.Add(new CarBrowseItem(NoFavoritesId, "No favourites yet. Add them in NodeX on your phone.", false));
+            items.Add(new CarBrowseItem(NoFavoritesId, "No favourites yet.", false));
         return items;
     }
 

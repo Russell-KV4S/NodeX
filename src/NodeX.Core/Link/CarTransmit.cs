@@ -42,15 +42,15 @@ public static class CarTransmit
         if (currentlyKeyed) return new(CarTalkAction.Unkey);
 
         if (!carPttEnabled)
-            return new(CarTalkAction.Refuse, "Talk from the car is off. Turn it on in NodeX Settings on your phone.");
+            return new(CarTalkAction.Refuse, "Talk from the car is off.");
         if (nowPlayingNode == null || !linkConnected)
             return new(CarTalkAction.Refuse, "Not connected to a node.");
         if (block != TransmitBlock.None)
             return new(CarTalkAction.Refuse, "Microphone access is off in NodeX.");
         if (nowPlayingNode != transmitNode)
-            return new(CarTalkAction.Refuse, $"Node {nowPlayingNode} is listen-only. Choose it as the transmit node on your phone to talk.");
+            return new(CarTalkAction.Refuse, $"Node {nowPlayingNode} is listen-only. Tap Transmit here to talk.");
         if (!micUsable)
-            return new(CarTalkAction.Refuse, "The phone is not letting NodeX use the microphone from the car right now. Open NodeX on the phone once.");
+            return new(CarTalkAction.Refuse, "NodeX cannot use the microphone right now.");
 
         return new(CarTalkAction.Key);
     }

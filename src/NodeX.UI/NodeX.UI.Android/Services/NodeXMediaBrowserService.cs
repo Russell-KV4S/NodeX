@@ -299,7 +299,7 @@ public sealed class NodeXMediaBrowserService : MediaBrowserService, AudioManager
             await rt.StartAsync();
             if (!rt.Config.IsComplete)
             {
-                Fail("Finish setting up NodeX on your phone first.");
+                Fail("NodeX is not set up yet.");
                 return;
             }
 
@@ -761,7 +761,7 @@ public sealed class NodeXMediaBrowserService : MediaBrowserService, AudioManager
         else if (node == null)
         {
             code = PlaybackStateCode.Stopped;
-            subtitle = !rt.Config.IsComplete ? "Finish setup on your phone" : "Pick a favourite";
+            subtitle = !rt.Config.IsComplete ? "Setup not finished" : "Pick a favourite";
         }
         else if (conn?.Link?.Session.State == Iax2SessionState.Connected)
         {
