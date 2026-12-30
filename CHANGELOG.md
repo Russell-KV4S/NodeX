@@ -1,6 +1,6 @@
 # Change log
 
-## Unreleased
+## 2026-12-30: 1.58 / code 64
 
 - **APRS position beacon (Android):** Settings → APRS position posts the phone's position to APRS-IS every 5 to 60 minutes while the node is registered or linked. Send-only and off by default. Asked for by KB4MDD.
 - **Remove on the private node edit screen:** the **✎** button beside a private node opened a form with no way to delete it. Asked for by Dave.
