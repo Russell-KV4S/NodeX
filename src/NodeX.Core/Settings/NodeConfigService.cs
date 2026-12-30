@@ -89,6 +89,15 @@ public sealed class NodeConfigService
         return new SaveResult(true, []);
     }
 
+    /// <summary>The APRS-IS passcode, kept with the other secrets (never in the settings file or an export).</summary>
+    public Task<string?> GetAprsPasscodeAsync(CancellationToken cancellationToken = default) =>
+        _secrets.GetAsync(SecretKeys.AprsPasscode, cancellationToken);
+
+    public Task SetAprsPasscodeAsync(string passcode, CancellationToken cancellationToken = default) =>
+        passcode.Length == 0
+            ? _secrets.DeleteAsync(SecretKeys.AprsPasscode, cancellationToken)
+            : _secrets.SetAsync(SecretKeys.AprsPasscode, passcode, cancellationToken);
+
     /// <summary>Forgets the stored password (for example on "sign out").</summary>
     public async Task ClearPasswordAsync(CancellationToken cancellationToken = default)
     {

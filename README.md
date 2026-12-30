@@ -30,6 +30,7 @@ It is built for a **portable node**: register once, link out to other nodes, and
 - Push-to-talk: on-screen (momentary or toggle), Bluetooth LE button with a "Learn" wizard, and headset media key
 - Auto-reconnect and seamless Wi-Fi ↔ cellular network handoff
 - Optional station-ID reminder (it never transmits for you)
+- Optional APRS position beacon (send-only, off by default; Android)
 - Passwords kept in the platform secret store; no telemetry
 - Dark, Light and High contrast themes (plus Follow system, AMOLED black, Nord, Terminal green, and Sepia), with text size from 100% to 150% and your own colors per theme
 - Permission explanations in Settings, with Android permission review and a Not now option

@@ -51,6 +51,7 @@ public class MainActivity : AvaloniaMainActivity
         };
         AppServices.MicrophonePermissionRequester = RequestMicrophoneOrOpenSettings;
         AppServices.PermissionsRequester = () => RequestRuntimePermissions(fromSettings: true);
+        AppServices.LocationPermissionRequester = () => RunOnUiThread(RequestLocation);
         AppServices.IdReminderNotifier = due => NodeForegroundService.NotifyIdReminder(ApplicationContext!, due);
         AppServices.HapticFeedback = active =>
         {
@@ -240,6 +241,27 @@ public class MainActivity : AvaloniaMainActivity
         return System.Threading.Tasks.Task.CompletedTask;
     }
 
+    // Google Play's prominent disclosure: shown in the app, before the system prompt, when the APRS beacon is saved
+    // as on. Nothing reads the location for APRS until the user agrees, even if Android already granted it.
+    private void RequestLocation()
+    {
+        if (AndroidLocationSource.Consented(this) && AndroidLocationSource.PermissionGranted(this)) return;
+        using var builder = new AlertDialog.Builder(this);
+        builder.SetTitle("Share your location on APRS?");
+        builder.SetMessage("NodeX collects location data to post your position to APRS, so it shows on maps such as aprs.fi, even when the app is closed or not in use (while NodeX keeps running in the background with your node registered or linked).\n\n" +
+            "It is sent with your APRS callsign to the APRS server you chose, without encryption. Positions on APRS are public, are kept as history and may be transmitted over radio.\n\n" +
+            "To stop, turn off APRS position in Settings or exit NodeX.");
+        builder.SetPositiveButton("Agree", (_, _) =>
+        {
+            AndroidLocationSource.SetConsented(this);
+            if (AndroidLocationSource.PermissionGranted(this)) NodeForegroundService.RetryMicrophone();
+            else RequestPermissions([global::Android.Manifest.Permission.AccessFineLocation,
+                global::Android.Manifest.Permission.AccessCoarseLocation], PermissionRequestCode);
+        });
+        builder.SetNegativeButton("Not now", (_, _) => { });
+        builder.Show();
+    }
+
     private void UpdateMicrophoneState() =>
         AppServices.Runtime.Transmit.MicrophoneAllowed =
             CheckSelfPermission(global::Android.Manifest.Permission.RecordAudio) == Permission.Granted;
@@ -323,7 +345,7 @@ public class MainActivity : AvaloniaMainActivity
             if (explained && !fromSettings) return;
             prefs?.Edit()?.PutBoolean("permissions_explained", true)?.Apply();
             ExplainPermissions("Choose NodeX permissions",
-                "Microphone lets you transmit; denying it still lets you listen. Notifications show link status and ID reminders. Bluetooth finds your PTT button; Android 11 and older also require location permission for scanning, but NodeX never reads your location. You can change these later in Settings → Permissions and privacy.", () =>
+                "Microphone lets you transmit; denying it still lets you listen. Notifications show link status and ID reminders. Bluetooth finds your PTT button; Android 11 and older also require location permission for scanning, and NodeX reads your location only if you turn on APRS position. You can change these later in Settings → Permissions and privacy.", () =>
                 {
                     if (requested && missing.Exists(p => !ShouldShowRequestPermissionRationale(p)))
                     {

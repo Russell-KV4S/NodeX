@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **APRS position beacon (Android):** Settings → APRS position posts the phone's position to APRS-IS every 5 to 60 minutes while the node is registered or linked. Send-only and off by default. Asked for by KB4MDD.
 - **Remove on the private node edit screen:** the **✎** button beside a private node opened a form with no way to delete it. Asked for by Dave.
 - **Car screens no longer send the driver to the phone:** Google Play rejected 1.55 (code 59) for "No favourites yet. Add them in NodeX on your phone." That line, the setup messages and the Talk refusals no longer mention the phone.
 

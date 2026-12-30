@@ -77,10 +77,11 @@ A short screen recording (link a node, lock the screen, audio keeps playing, not
 | Data encrypted in transit? | Registration: by default over IAX2/UDP (password proven by MD5 challenge, not sent), HTTPS as fallback; a STUN address check goes to Google/Cloudflare (sees only the public IP/port). Voice/IAX2 to nodes: **no** (the AllStarLink protocol is unencrypted UDP). Say so honestly; answer "No" to "all data encrypted in transit" |
 | Users can request deletion? | No data is held by the developer. State that in the policy (done) |
 | Audio: voice or sound recordings | Live transmit audio goes to the linked node when the user keys PTT (App functionality; optional). Audio Replay saves received and transmitted clips locally by default. Saving can be disabled, users can delete clips, and sharing a WAV requires a user action. |
-| Personal info: name/user IDs | Node number: shared with AllStarLink and the linked node; App functionality. NodeX does not collect a callsign |
+| Personal info: name/user IDs | Node number: shared with AllStarLink and the linked node; App functionality. A callsign is collected only for APRS position (sent with it) |
 | Device or other IDs / IP address | Public IP sent to AllStarLink and linked nodes as part of the protocol; App functionality |
 | App info and performance (logs) | Stays on device unless the user shares it; not collected |
-| Location, contacts, photos, files, financial, health | Not collected |
+| Location (precise and approximate) | **Collected** only if the user turns on APRS position and agrees to the notice; optional; App functionality. Sent unencrypted to the APRS-IS server the user chose, where it is public |
+| Contacts, photos, files, financial, health | Not collected |
 | Data sold? Used for ads? | No / No |
 
 ## Content rating questionnaire

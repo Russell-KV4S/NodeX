@@ -222,6 +222,26 @@ public sealed record NodeSettings
     /// </summary>
     public bool CastMuteLocalSpeaker { get; init; } = true;
 
+    // ----- APRS position beacon (§4.12); the passcode is a secret and is not here -----
+
+    public const int AprsMinIntervalMinutes = 5;
+    public const int AprsMaxIntervalMinutes = 60;
+    public const string AprsDefaultServer = "rotate.aprs2.net:14580";
+
+    /// <summary>Post this device's position to APRS-IS. Off by default.</summary>
+    public bool AprsEnabled { get; init; }
+
+    public string AprsCallsign { get; init; } = "";
+
+    public int AprsIntervalMinutes { get; init; } = 10;
+
+    public Aprs.AprsSymbol AprsSymbol { get; init; } = Aprs.AprsSymbol.Person;
+
+    /// <summary>Blank sends "NodeX node &lt;number&gt;".</summary>
+    public string AprsComment { get; init; } = "";
+
+    public string AprsServer { get; init; } = AprsDefaultServer;
+
     /// <summary>
     /// Write per-step timings and protocol state to the troubleshooting log file (in addition to the normal event
     /// lines, which are always logged). Off by default because it is chatty; turn on to chase a problem, then send the log.

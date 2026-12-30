@@ -15,8 +15,10 @@
 	<uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
 	<uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
 	<uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
-	<!-- Android 11 and older only let apps scan for BLE devices with the Location permission -->
-	<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />
+	<!-- Location: the opt-in APRS position beacon (spec §4.12); Android 11 and older also need it to scan for BLE -->
+	<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+	<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+	<uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
 
 	<!-- Keep running with the screen off -->
 	<uses-permission android:name="android.permission.WAKE_LOCK" />
@@ -32,6 +34,9 @@
 	<uses-feature android:name="android.hardware.microphone" android:required="false" />
 	<uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
 	<uses-feature android:name="android.hardware.wifi" android:required="false" />
+	<uses-feature android:name="android.hardware.location" android:required="false" />
+	<uses-feature android:name="android.hardware.location.gps" android:required="false" />
+	<uses-feature android:name="android.hardware.location.network" android:required="false" />
 
 	<!-- Lets NodeX ask Android Auto whether a car is connected (package visibility, Android 11+) -->
 	<queries>

@@ -484,6 +484,33 @@ public partial class SettingsViewModel : ViewModelBase
     [ObservableProperty]
     public partial string IdReminderMinutesText { get; set; } = "10";
 
+    // ----- APRS position beacon (§4.12) -----
+
+    public bool AprsSupported => AppServices.LocationSource != null;
+
+    [ObservableProperty]
+    public partial bool AprsEnabled { get; set; }
+
+    [ObservableProperty]
+    public partial string AprsCallsign { get; set; } = "";
+
+    [ObservableProperty]
+    public partial string AprsPasscode { get; set; } = "";
+
+    [ObservableProperty]
+    public partial string AprsIntervalText { get; set; } = "10";
+
+    [ObservableProperty]
+    public partial int AprsSymbolIndex { get; set; }
+
+    [ObservableProperty]
+    public partial string AprsComment { get; set; } = "";
+
+    [ObservableProperty]
+    public partial string AprsServer { get; set; } = NodeSettings.AprsDefaultServer;
+
+    public string AprsStatusText => AppServices.AprsBeacon?.Status ?? "";
+
     // ----- troubleshooting -----
 
     [ObservableProperty]
@@ -712,6 +739,9 @@ public partial class SettingsViewModel : ViewModelBase
     public async Task LoadAsync()
     {
         var cfg = await _config.LoadAsync();
+        AprsPasscode = await _config.GetAprsPasscodeAsync() ?? "";
+        OnPropertyChanged(nameof(AprsSupported));
+        OnPropertyChanged(nameof(AprsStatusText));
         FillForm(cfg.Settings, cfg.Password ?? "");
 
         // Platform capabilities are plain properties read at bind time; re-announce them each time Settings opens.
@@ -792,6 +822,12 @@ public partial class SettingsViewModel : ViewModelBase
         IdReminderEnabled = s.IdReminderEnabled;
         IdReminderMinutesText = s.IdReminderMinutes.ToString(CultureInfo.InvariantCulture);
         DetailedLogging = s.DetailedLogging;
+        AprsEnabled = s.AprsEnabled;
+        AprsCallsign = s.AprsCallsign;
+        AprsIntervalText = s.AprsIntervalMinutes.ToString(CultureInfo.InvariantCulture);
+        AprsSymbolIndex = (int)s.AprsSymbol;
+        AprsComment = s.AprsComment;
+        AprsServer = s.AprsServer;
         CastAppId = s.CastAppId;
         CastMuteLocalSpeaker = s.CastMuteLocalSpeaker;
         RegistrationUrl = s.RegistrationUrl;
@@ -873,6 +909,8 @@ public partial class SettingsViewModel : ViewModelBase
         IsBusy = true;
         try
         {
+            // Before the settings, so the beacon never sees "enabled" without its passcode.
+            if (AprsSupported) await _config.SetAprsPasscodeAsync(AprsPasscode.Trim());
             var result = await _config.SaveAsync(settings, Password);
             if (!result.Success)
             {
@@ -882,6 +920,7 @@ public partial class SettingsViewModel : ViewModelBase
 
             ErrorText = "";
             StatusText = "Saved.";
+            if (settings.AprsEnabled) AppServices.LocationPermissionRequester?.Invoke();
             Saved?.Invoke();
         }
         catch (Exception ex)
@@ -959,6 +998,11 @@ public partial class SettingsViewModel : ViewModelBase
         if (!int.TryParse(IaxPortText.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out port))
             issues.Add(new(NodeSettingsValidator.Fields.IaxPort, "IAX port must be a whole number."));
 
+        if (!int.TryParse(AprsIntervalText.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int aprsMinutes))
+            issues.Add(new(NodeSettingsValidator.Fields.AprsInterval, "APRS interval must be a whole number of minutes."));
+        if (AprsEnabled && !NodeX.Core.Aprs.AprsPacket.IsValidPasscode(AprsPasscode.Trim()))
+            issues.Add(new(NodeSettingsValidator.Fields.AprsPasscode, "Enter your APRS-IS passcode (a number up to 32767)."));
+
         var favoriteNodes = FavoritesText
             .Split([',', ' ', ';', '\n', '\r', '\t'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
             .ToList();
@@ -1026,7 +1070,13 @@ public partial class SettingsViewModel : ViewModelBase
             IdReminderMinutes = idMinutes,
             CastAppId = CastAppId,
             CastMuteLocalSpeaker = CastMuteLocalSpeaker,
-            DetailedLogging = DetailedLogging
+            DetailedLogging = DetailedLogging,
+            AprsEnabled = AprsEnabled,
+            AprsCallsign = AprsCallsign,
+            AprsIntervalMinutes = aprsMinutes,
+            AprsSymbol = (NodeX.Core.Aprs.AprsSymbol)Math.Max(0, AprsSymbolIndex),
+            AprsComment = AprsComment,
+            AprsServer = AprsServer
         };
 
         // Skip range checks for values that failed to parse; they already have a clearer message.

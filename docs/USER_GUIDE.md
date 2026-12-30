@@ -158,6 +158,17 @@ Desktop also has **Microphone** and **Speaker** choices. They apply the next tim
 
 Shows a reminder 1 to 60 minutes after you start transmitting (10 by default). It never sends an ID for you.
 
+### APRS position
+
+Android only. Posts your phone's position so it shows on [aprs.fi](https://aprs.fi). NodeX only sends; it is not an APRS client.
+
+1. Turn on **Send my position to APRS**.
+2. Enter your callsign with SSID (for example `N0CALL-7`) and your APRS-IS passcode.
+3. Choose 5 to 60 minutes between positions, a map symbol and, if you like, a comment.
+4. Press **Save**, read the location notice, tap **Agree** and allow location.
+
+NodeX sends only while your node is registered or linked. The line under the settings shows the last result (reopen Settings to refresh it). If it says there is no current location, check that the phone's location is on and open NodeX. With nothing linked, a sleeping phone may send later than the interval. Positions on APRS are public. The passcode is not included in exported settings.
+
 ### Audio replay and history
 
 <img src="guide/settings-replay.png" width="360" alt="Audio history settings">

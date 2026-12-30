@@ -26,6 +26,7 @@ public interface ISecretStore
 public static class SecretKeys
 {
     public const string NodePassword = "asl.node.password";
+    public const string AprsPasscode = "aprs.passcode";
 }
 
 /// <summary>Settings as a JSON file, written atomically (temp file + replace).</summary>

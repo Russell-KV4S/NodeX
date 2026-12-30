@@ -66,6 +66,9 @@ namespace NodeX.UI.Android
                     : System.Threading.Tasks.Task.FromResult<System.IDisposable?>(null);
             AppServices.ButtonCue = ButtonTones.Play;
 
+            // Before Initialize, which creates the APRS beacon only when there is a location source.
+            AppServices.LocationSource = new AndroidLocationSource(this);
+
             // Keystore-backed secret storage and the AudioRecord/AudioTrack backend.
             AppServices.Initialize(
                 new AndroidKeystoreSecretStore(this),

@@ -16,6 +16,14 @@ namespace NodeX.UI;
 /// </summary>
 public static class AppServices
 {
+    /// <summary>Set by a head that can read the position (Android); null hides the APRS settings.</summary>
+    public static NodeX.Core.Aprs.ILocationSource? LocationSource { get; set; }
+
+    /// <summary>Shows the location disclosure if not yet agreed to, then asks the OS for access if needed.</summary>
+    public static Action? LocationPermissionRequester { get; set; }
+
+    public static NodeX.Core.Aprs.AprsBeacon? AprsBeacon { get; private set; }
+
     public static ViewModels.AppUpdateViewModel Updates { get; set; } = new();
     private static NodeRuntime? _runtime;
     private static AudioHistoryStore? _audioHistory;
@@ -348,6 +356,16 @@ public static class AppServices
             {
                 if (_audioHistory != null) _audioHistory.MaxClips = cfg.Settings.AudioHistoryMaxClips;
             };
+            if (LocationSource is { } location)
+            {
+                AprsBeacon = new NodeX.Core.Aprs.AprsBeacon(
+                    () => runtime.Config.Settings,
+                    runtime.ConfigService.GetAprsPasscodeAsync,
+                    () => !runtime.HasExited && (runtime.IsRegistered || runtime.Background.IsLinked),
+                    location,
+                    _version!.Split(' ')[0]);
+                AprsBeacon.Start();
+            }
             IsInitialized = true;
         }
     }
@@ -409,6 +427,7 @@ public static class AppServices
             cast = _cast;
         }
         var ble = _blePtt;
+        if (AprsBeacon is { } aprs) _ = aprs.DisposeAsync();
         if (runtime == null && ble == null && recorder == null && player == null && cast == null && echo == null) return;
 
         try

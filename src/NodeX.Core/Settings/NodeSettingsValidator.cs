@@ -23,6 +23,10 @@ public static partial class NodeSettingsValidator
         public const string TimeOutTimerSeconds = nameof(NodeSettings.TimeOutTimerSeconds);
         public const string IdReminderMinutes = nameof(NodeSettings.IdReminderMinutes);
         public const string CastAppId = nameof(NodeSettings.CastAppId);
+        public const string AprsCallsign = nameof(NodeSettings.AprsCallsign);
+        public const string AprsInterval = nameof(NodeSettings.AprsIntervalMinutes);
+        public const string AprsServer = nameof(NodeSettings.AprsServer);
+        public const string AprsPasscode = "AprsPasscode";
     }
 
     /// <summary>ASL3's registration module stores the secret in an 80-byte buffer.</summary>
@@ -46,6 +50,9 @@ public static partial class NodeSettingsValidator
         AutoConnectNodes = CleanAutoConnectNodes(s),
         RegistrationUrl = (s.RegistrationUrl ?? "").Trim(),
         CastAppId = (s.CastAppId ?? "").Trim().ToUpperInvariant(),
+        AprsCallsign = (s.AprsCallsign ?? "").Trim().ToUpperInvariant(),
+        AprsComment = Aprs.AprsPacket.CleanComment(s.AprsComment),
+        AprsServer = string.IsNullOrWhiteSpace(s.AprsServer) ? NodeSettings.AprsDefaultServer : s.AprsServer.Trim(),
         ThemeColors = ThemeColorSlots.Clean(s.ThemeColors),
         // A colour name this version does not know falls back quietly; it is only appearance.
         FavoriteColor = FavoriteColors.FromIndex(FavoriteColors.IndexOf(s.FavoriteColor)),
@@ -186,6 +193,16 @@ public static partial class NodeSettingsValidator
 
         if (s.IdReminderMinutes is < 1 or > 60)
             issues.Add(new(Fields.IdReminderMinutes, "ID reminder interval must be between 1 and 60 minutes."));
+
+        if (s.AprsEnabled)
+        {
+            if (!Aprs.AprsPacket.IsValidCallsign(s.AprsCallsign))
+                issues.Add(new(Fields.AprsCallsign, "Enter your APRS callsign, with an SSID if you use one (e.g. N0CALL-7)."));
+            if (s.AprsIntervalMinutes is < NodeSettings.AprsMinIntervalMinutes or > NodeSettings.AprsMaxIntervalMinutes)
+                issues.Add(new(Fields.AprsInterval, "APRS interval must be between 5 and 60 minutes."));
+            if (!Aprs.AprsPacket.TryParseServer(s.AprsServer, out _, out _))
+                issues.Add(new(Fields.AprsServer, "APRS server must be written as host:port."));
+        }
 
         if (s.CastAppId.Length > 0 && !IsValidCastAppId(s.CastAppId))
             issues.Add(new(Fields.CastAppId, "Chromecast App ID must be blank or 8 hex characters (e.g. A1B2C3D4)."));

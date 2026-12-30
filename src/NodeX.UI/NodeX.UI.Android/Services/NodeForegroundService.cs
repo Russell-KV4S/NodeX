@@ -26,7 +26,9 @@ namespace NodeX.UI.Android;
     ForegroundServiceType = ForegroundService.TypeMicrophone
                             | ForegroundService.TypeMediaPlayback
                             | ForegroundService.TypeConnectedDevice
-                            | ForegroundService.TypeSpecialUse)]
+                            | ForegroundService.TypeSpecialUse
+                            | ForegroundService.TypeLocation     // APRS position beacon (§4.12)
+                            )]
 [Property("android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE",
     Value = "Keeps the user's AllStarLink radio node registered and reachable while the app is in the background")]
 public sealed class NodeForegroundService : Service
@@ -51,6 +53,7 @@ public sealed class NodeForegroundService : Service
     private Action? _carHandler;
     private int? _types;          // the service types of the last successful start; null = not started
     private bool _micGranted;
+    private bool _locationRefused;   // Android would not allow the location type; asked again when NodeX is opened
     private bool _carMode;        // the audio route was last set up for a car
     private bool _wasLinked;      // tracks false->true link transitions so DefaultToSpeaker applies before SCO plan
     private static NodeForegroundService? _current;
@@ -70,11 +73,20 @@ public sealed class NodeForegroundService : Service
     public static void RetryMicrophone()
     {
         var service = _current;
-        if (service == null || !IsRunning || service._micGranted) return;
-        if (!AppServices.Runtime.Background.IsLinked) return;
+        if (service == null || !IsRunning) return;
+        bool needsMic = !service._micGranted && AppServices.Runtime.Background.IsLinked;
+        // The APRS beacon's location type may still be missing: just allowed, or refused while in the background.
+        bool needsLocation = OperatingSystem.IsAndroidVersionAtLeast(30) && service.LocationWanted()
+                             && (service._locationRefused || ((service._types ?? 0) & (int)ForegroundService.TypeLocation) == 0);
+        if (!needsMic && !needsLocation) return;
+        service._locationRefused = false;
         service._types = null;
         service.Apply(AppServices.Runtime.Background);
     }
+
+    private bool LocationWanted() =>
+        AppServices.Runtime.Config.Settings.AprsEnabled && AndroidLocationSource.Consented(this)
+        && AndroidLocationSource.PermissionGranted(this);
 
     /// <summary>Starts the service if it is not already running (call when <see cref="BackgroundState.Needed"/> turns true).</summary>
     public static void EnsureStarted(Context context)
@@ -236,6 +248,7 @@ public sealed class NodeForegroundService : Service
             if (OperatingSystem.IsAndroidVersionAtLeast(30))
             {
                 var types = TypesFor(state, wantMic);
+                if (LocationWanted() && !_locationRefused) types |= ForegroundService.TypeLocation;
                 if (!AndroidServicePlan.NeedsForegroundStart(IsRunning, _types, (int)types))
                 {
                     // Nothing about the service changed, only the text. Do not start it again: from the background
@@ -246,7 +259,19 @@ public sealed class NodeForegroundService : Service
                 }
                 else
                 {
-                    StartForeground(NotificationId, notification, types);
+                    try
+                    {
+                        StartForeground(NotificationId, notification, types);
+                    }
+                    catch (Exception ex) when ((types & ForegroundService.TypeLocation) != 0)
+                    {
+                        // Refused from the background: keep everything else and pause the beacon.
+                        NodeX.Core.Diagnostics.DiagnosticLog.Default.Info("aprs",
+                            $"Android refused location for the background service; open NodeX to resume the beacon ({ex.Message})");
+                        _locationRefused = true;
+                        types &= ~ForegroundService.TypeLocation;
+                        StartForeground(NotificationId, notification, types);
+                    }
                     micGranted = wantMic && state.IsLinked;
                     _types = (int)types;
                 }
@@ -453,15 +478,27 @@ public sealed class NodeForegroundService : Service
         nm.CreateNotificationChannel(channel);
     }
 
+    // Cuts a long list of linked nodes short with "…", at a comma where there is one.
+    private static string OneLine(string text)
+    {
+        const int Max = 38;
+        if (text.Length <= Max) return text;
+        int comma = text.LastIndexOf(',', Max);
+        return text[..(comma > 0 ? comma + 1 : Max)].TrimEnd() + " …";
+    }
+
     private Notification BuildNotification(BackgroundState state)
     {
         var open = PackageManager?.GetLaunchIntentForPackage(PackageName!);
         var pending = PendingIntent.GetActivity(this, 0, open,
             PendingIntentFlags.Immutable | PendingIntentFlags.UpdateCurrent);
 
+        // While sharing, the status is kept to one line so the APRS notice always shows under it.
+        string text = LocationWanted() ? $"{OneLine(state.Summary)}\nSharing position on APRS" : state.Summary;
         var builder = new NotificationCompat.Builder(this, ChannelId)
             .SetContentTitle(state.IsLinked ? "NodeX connected" : "NodeX is running")!
-            .SetContentText(state.Summary)!
+            .SetContentText(text)!
+            .SetStyle(new NotificationCompat.BigTextStyle().BigText(text))!
             .SetSmallIcon(Resource.Drawable.ic_stat_nodex)!
             .SetOngoing(true)!
             .SetCategory(Notification.CategoryService)!
