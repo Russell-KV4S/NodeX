@@ -58,7 +58,6 @@ jobs:
           - { os: windows-latest, rid: win-arm64 }
           - { os: ubuntu-24.04, rid: linux-x64 }
           - { os: ubuntu-24.04, rid: linux-arm64 }
-          - { os: macos-latest, rid: osx-x64 }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -163,7 +162,7 @@ jobs:
       - name: Validate assets and write update manifest
         shell: pwsh
         run: |
-          $expected = @('NodeX-android.apk', 'NodeX-android-play.aab', 'NodeX-win-x64.zip', 'NodeX-win-arm64.zip', 'NodeX-linux-x64.tar.gz', 'NodeX-linux-arm64.tar.gz', 'NodeX-osx-x64.zip')
+          $expected = @('NodeX-android.apk', 'NodeX-android-play.aab', 'NodeX-win-x64.zip', 'NodeX-win-arm64.zip', 'NodeX-linux-x64.tar.gz', 'NodeX-linux-arm64.tar.gz')
           foreach ($name in $expected) {
             if (-not (Test-Path -LiteralPath "release-assets/$name") -or (Get-Item "release-assets/$name").Length -eq 0) { throw "Missing or empty release asset: $name" }
           }
@@ -187,9 +186,14 @@ jobs:
           gh release upload "$RELEASE_TAG" release-assets/* --clobber
           gh release edit "$RELEASE_TAG" --draft=false --latest
 
-  # Apple Silicon Mac runs after the release is out: GitHub often has no runner for it, and nothing waits on it.
-  mac-arm64:
+  # Mac builds run after the release is out: GitHub often has no runner for them, and nothing waits on them.
+  mac:
     needs: [validate, publish]
+    strategy:
+      fail-fast: false
+      max-parallel: 1 # each one rewrites SHA256SUMS.txt
+      matrix:
+        rid: [osx-x64, osx-arm64]
     runs-on: macos-latest
     permissions:
       contents: write
@@ -204,7 +208,7 @@ jobs:
         shell: pwsh
         env:
           NODEX_BUILD_ROOT: ${{ runner.temp }}/nodex-build
-        run: ./tools/package-release.ps1 -Runtime 'osx-arm64' -OutputDirectory '${{ runner.temp }}/release-assets'
+        run: ./tools/package-release.ps1 -Runtime '${{ matrix.rid }}' -OutputDirectory '${{ runner.temp }}/release-assets'
       - name: Add to the published release
         shell: bash
         env:
@@ -212,11 +216,12 @@ jobs:
           RELEASE_TAG: ${{ needs.validate.outputs.tag }}
         run: |
           set -euo pipefail
+          zip='NodeX-${{ matrix.rid }}.zip'
           cd "$RUNNER_TEMP/release-assets"
           mkdir sums
           gh release download "$RELEASE_TAG" --pattern SHA256SUMS.txt --dir sums
           # Only add this zip's line; the published checksums stay as they are.
-          if ! grep -q ' NodeX-osx-arm64.zip$' sums/SHA256SUMS.txt; then
-            shasum -a 256 NodeX-osx-arm64.zip >> sums/SHA256SUMS.txt
+          if ! grep -q " $zip\$" sums/SHA256SUMS.txt; then
+            shasum -a 256 "$zip" >> sums/SHA256SUMS.txt
           fi
-          gh release upload "$RELEASE_TAG" NodeX-osx-arm64.zip sums/SHA256SUMS.txt --clobber
+          gh release upload "$RELEASE_TAG" "$zip" sums/SHA256SUMS.txt --clobber
