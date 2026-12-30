@@ -47,7 +47,7 @@ Configure these Actions secrets once, using the existing sideload/upload keystor
 | `ANDROID_KEY_PASSWORD` | Key password |
 | `ANDROID_KEY_ALIAS` | Existing alias |
 
-Publishing requires passing Core/UI tests and all eight packages. The Android job produces the ARM64/x86-64 full-edition APK for direct installation (`NodeX-android.apk`) and the signed Play-edition App Bundle for manual Play Console upload (`NodeX-android-play.aab`). The six self-contained desktop packages cover x64 and ARM64 on Windows, Linux and macOS. macOS packages use ad-hoc signing. Apple notarization and hardware checks remain pending. Bundled Mac BLE requires Apple Silicon. Linux needs system audio, windowing and keyring libraries.
+Publishing requires passing Core/UI tests and seven packages. **The Apple Silicon Mac zip never holds up a release** (owner, 2026-12-30): the `mac-arm64` job builds it after publishing and adds it to the release. If GitHub has no runner for it, the release stands without it; rerun that job later with `gh run rerun <run> --failed`. The Android job produces the ARM64/x86-64 full-edition APK for direct installation (`NodeX-android.apk`) and the signed Play-edition App Bundle for manual Play Console upload (`NodeX-android-play.aab`). The six self-contained desktop packages cover x64 and ARM64 on Windows, Linux and macOS. macOS packages use ad-hoc signing. Apple notarization and hardware checks remain pending. Bundled Mac BLE requires Apple Silicon. Linux needs system audio, windowing and keyring libraries.
 
 `tools/package-release.ps1` packages each desktop RID on its native OS. `tools/write-update-manifest.ps1` generates `nodex-update.json` (schema 1, release version, Android package ID/versionCode/asset name/size/SHA-256) plus `SHA256SUMS.txt`. Stable asset names are defined in PROJECT_SPEC.md §3.7. Publish starts with a draft and only exposes a complete release after upload. Re-running may finish a draft; it refuses to replace an already published release.
 
@@ -65,7 +65,7 @@ git push origin vX.Y
 gh run list --workflow release.yml
 ```
 
-6. Wait for `validate`, `android`, the six `desktop` jobs and `publish` to succeed, then check the release is not a draft and lists all assets (`gh release view vX.Y`).
+6. Wait for `validate`, `android`, the five `desktop` jobs and `publish` to succeed, then check the release is not a draft and lists its assets (`gh release view vX.Y`). `mac-arm64` may still be queued; do not wait for it.
 7. The Play bundle (`NodeX-android-play.aab`) is uploaded to Play Console by hand.
 
 Keep monitoring the Actions run until completion. An uploaded artifact is not a published release. A failure leaves no new published release; fix/retry the same tag only if still unpublished. Never change the contents of a published version: increment the display version and Android code instead.
