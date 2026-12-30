@@ -1,4 +1,4 @@
-NodeX 1.58 adds an optional **APRS position beacon** on Android: your phone's position shows on aprs.fi, sent every 5 to 60 minutes while your node is registered or linked. It only sends, and it is **off until you turn it on** in Settings → APRS position. Positions on APRS are public. You can also **remove a private node** from its edit screen now.
+NodeX 1.58 adds an optional **APRS position beacon** on Android: your phone's position shows on aprs.fi, sent every 5 to 60 minutes while your node is registered or linked. It only sends, and it is **off until you turn it on** in Settings → APRS position. Positions on APRS are public. Thanks to Danny Lloyd, KB4MDD, for the idea. You can also **remove a private node** from its edit screen now.
 
 Automated builds and the Core and headless UI tests pass. A position reached aprs.fi from a Pixel 9 Pro XL. **Not yet tried:** beaconing with the screen off and nothing linked, starting from Android Auto, or battery use. The desktop builds have no APRS. A sideloaded APK will not install over the Google Play version, or the other way round; uninstall one first.
 

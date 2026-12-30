@@ -160,7 +160,7 @@ Shows a reminder 1 to 60 minutes after you start transmitting (10 by default). I
 
 ### APRS position
 
-Android only. Posts your phone's position so it shows on [aprs.fi](https://aprs.fi). NodeX only sends; it is not an APRS client.
+Android only. Posts your phone's position so it shows on [aprs.fi](https://aprs.fi). NodeX only sends; it is not an APRS client. Thanks to Danny Lloyd, KB4MDD, for the idea.
 
 1. Turn on **Send my position to APRS**.
 2. Enter your callsign with SSID (for example `N0CALL-7`) and your APRS-IS passcode.
