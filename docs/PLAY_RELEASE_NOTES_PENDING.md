@@ -14,7 +14,7 @@ Rules:
 
 ## Pending
 
-Nothing: 1.58 adds nothing that code 63 does not already have.
+Nothing: 1.58 adds nothing that code 63 does not already have, and 1.59 changes only the desktop app.
 
 ## Play releases
 

@@ -1,6 +1,6 @@
 # Change log
 
-## Unreleased
+## 2026-12-31: 1.59 / code 65
 
 - **Remove an extra node window (desktop):** Settings → **Run another node** has a **Remove** button beside each extra node. It asks once more (**Delete** or **Keep**), then deletes that node's folder (its node number, password, favourites, logs and Audio Replay recordings on this PC) and, on Windows, its "NodeX - <name>" desktop shortcut. It is refused while that node's window is open, the main NodeX has no Remove, and a window cannot remove itself. Before this, a node made by mistake could only be removed by deleting its folder by hand. Asked for by Dave. **Validation:** Core tests (3 new) and 89 headless UI tests pass on Linux; the desktop app builds with 0 warnings. **Not tried in the running app or on Windows** (the shortcut removal and the open-window check are Windows/desktop code).
 
