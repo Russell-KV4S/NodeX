@@ -1,0 +1,57 @@
+name: Mac builds
+
+# Builds the macOS zips and adds them to a published release. The Release workflow calls this after publishing;
+# run it by hand to add them to a release that is missing one.
+on:
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Published release tag (for example v1.59)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  mac:
+    strategy:
+      fail-fast: false
+      max-parallel: 1 # each one rewrites SHA256SUMS.txt
+      matrix:
+        rid: [osx-x64, osx-arm64]
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Package desktop app
+        shell: pwsh
+        env:
+          NODEX_BUILD_ROOT: ${{ runner.temp }}/nodex-build
+        run: ./tools/package-release.ps1 -Runtime '${{ matrix.rid }}' -OutputDirectory '${{ runner.temp }}/release-assets'
+      - name: Add to the published release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }} # gh runs outside the checkout below
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          zip='NodeX-${{ matrix.rid }}.zip'
+          cd "$RUNNER_TEMP/release-assets"
+          mkdir sums
+          gh release download "$RELEASE_TAG" --pattern SHA256SUMS.txt --dir sums
+          # Only add this zip's line; the published checksums stay as they are.
+          if ! grep -q " $zip\$" sums/SHA256SUMS.txt; then
+            shasum -a 256 "$zip" >> sums/SHA256SUMS.txt
+          fi
+          gh release upload "$RELEASE_TAG" "$zip" sums/SHA256SUMS.txt --clobber

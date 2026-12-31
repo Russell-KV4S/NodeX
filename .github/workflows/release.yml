@@ -189,39 +189,8 @@ jobs:
   # Mac builds run after the release is out: GitHub often has no runner for them, and nothing waits on them.
   mac:
     needs: [validate, publish]
-    strategy:
-      fail-fast: false
-      max-parallel: 1 # each one rewrites SHA256SUMS.txt
-      matrix:
-        rid: [osx-x64, osx-arm64]
-    runs-on: macos-latest
     permissions:
       contents: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ needs.validate.outputs.tag }}
-      - uses: actions/setup-dotnet@v4
-        with:
-          global-json-file: global.json
-      - name: Package desktop app
-        shell: pwsh
-        env:
-          NODEX_BUILD_ROOT: ${{ runner.temp }}/nodex-build
-        run: ./tools/package-release.ps1 -Runtime '${{ matrix.rid }}' -OutputDirectory '${{ runner.temp }}/release-assets'
-      - name: Add to the published release
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ needs.validate.outputs.tag }}
-        run: |
-          set -euo pipefail
-          zip='NodeX-${{ matrix.rid }}.zip'
-          cd "$RUNNER_TEMP/release-assets"
-          mkdir sums
-          gh release download "$RELEASE_TAG" --pattern SHA256SUMS.txt --dir sums
-          # Only add this zip's line; the published checksums stay as they are.
-          if ! grep -q " $zip\$" sums/SHA256SUMS.txt; then
-            shasum -a 256 "$zip" >> sums/SHA256SUMS.txt
-          fi
-          gh release upload "$RELEASE_TAG" "$zip" sums/SHA256SUMS.txt --clobber
+    uses: ./.github/workflows/mac.yml
+    with:
+      tag: ${{ needs.validate.outputs.tag }}
