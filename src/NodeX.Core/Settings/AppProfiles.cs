@@ -131,6 +131,24 @@ public static class AppProfiles
         return n;
     }
 
+    /// <summary>
+    /// Deletes an extra profile and everything in its folder (settings, password, logs, history). The main profile
+    /// cannot be deleted. Close that profile's window first; deleting a missing profile does nothing.
+    /// </summary>
+    public static void Delete(string name)
+    {
+        if (!IsValidName(name, out string? error)) throw new ArgumentException(error, nameof(name));
+        // Use the folder's own spelling: names compare without case, but Linux and macOS folders may not.
+        string? existing = List().FirstOrDefault(p => string.Equals(p, Normalize(name), StringComparison.OrdinalIgnoreCase));
+        if (existing == null) return;
+        string dir = Path.GetFullPath(DirectoryFor(existing));
+        string parent = Path.GetFullPath(ProfilesDirectory).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        // Never reach outside "profiles" (IsValidName already rules out separators and "..").
+        if (!string.Equals(Path.GetDirectoryName(dir), parent, StringComparison.OrdinalIgnoreCase))
+            throw new ArgumentException("That is not an extra NodeX.", nameof(name));
+        if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
+    }
+
     /// <summary>"Node 2", "Node 3"… the first that does not exist yet.</summary>
     public static string SuggestName()
     {

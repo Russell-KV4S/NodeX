@@ -152,6 +152,103 @@ public sealed class AppProfilesTests : IDisposable
     }
 
     [Fact]
+    public void Delete_RemovesOnlyThatProfile_AndNeverTheMain()
+    {
+        Directory.CreateDirectory(AppProfiles.RootDirectory);
+        File.WriteAllText(Path.Combine(AppProfiles.RootDirectory, "settings.json"), "{}");
+        AppProfiles.Create("Node 2");
+        AppProfiles.Create("Node 3");
+        File.WriteAllText(Path.Combine(AppProfiles.DirectoryFor("Node 2"), "settings.json"), "{}");
+
+        AppProfiles.Delete("node 2");
+
+        Assert.Equal(["Node 3"], AppProfiles.List());
+        Assert.True(File.Exists(Path.Combine(AppProfiles.RootDirectory, "settings.json")));
+        Assert.Throws<ArgumentException>(() => AppProfiles.Delete("Main"));
+        Assert.Throws<ArgumentException>(() => AppProfiles.Delete(""));
+        Assert.Throws<ArgumentException>(() => AppProfiles.Delete(".."));
+        AppProfiles.Delete("Node 9");   // not there: nothing happens
+        Assert.True(Directory.Exists(AppProfiles.RootDirectory));
+    }
+
+    [Fact]
+    public void Settings_Remove_AsksFirst_ThenDeletesTheProfileAndItsShortcut()
+    {
+        var removedShortcuts = new List<string>();
+        AppServices.ProfileOpener = _ => null;
+        AppServices.ProfileIsOpen = _ => false;
+        AppServices.ProfileShortcutRemover = p => { removedShortcuts.Add(p); return null; };
+        try
+        {
+            AppProfiles.Create("Node 2");
+            AppProfiles.Create("Oops");
+            var vm = new NodeX.UI.ViewModels.SettingsViewModel(
+                new NodeConfigService(new JsonFileSettingsStore(Path.Combine(_root, "s.json")), new InMemorySecretStore()));
+            vm.RefreshProfiles();
+            var oops = vm.OtherProfiles.Single(p => p.DisplayName == "Oops");
+            Assert.True(oops.ShowRemoveButton);
+
+            // Delete does nothing until Remove has asked; Keep backs out.
+            oops.ConfirmRemoveCommand.Execute(null);
+            Assert.True(AppProfiles.Exists("Oops"));
+            oops.AskRemoveCommand.Execute(null);
+            Assert.True(oops.IsConfirmingRemove);
+            Assert.False(oops.ShowRemoveButton);
+            oops.KeepProfileCommand.Execute(null);
+            Assert.False(oops.IsConfirmingRemove);
+            Assert.True(AppProfiles.Exists("Oops"));
+
+            oops.AskRemoveCommand.Execute(null);
+            oops.ConfirmRemoveCommand.Execute(null);
+
+            Assert.False(AppProfiles.Exists("Oops"));
+            Assert.Equal(["Oops"], removedShortcuts);
+            Assert.Equal(["Node 2"], vm.OtherProfiles.Select(p => p.DisplayName));
+            Assert.Contains("Oops", vm.StatusText);
+            Assert.False(vm.HasError);
+        }
+        finally
+        {
+            AppServices.ProfileOpener = null;
+            AppServices.ProfileIsOpen = null;
+            AppServices.ProfileShortcutRemover = null;
+        }
+    }
+
+    [Fact]
+    public void Settings_Remove_IsRefusedWhileThatWindowIsOpen_AndMainHasNoRemove()
+    {
+        AppServices.ProfileOpener = _ => null;
+        AppServices.ProfileIsOpen = p => p == "Node 2";
+        try
+        {
+            AppProfiles.Create("Node 2");
+            AppProfiles.Create("Node 3");
+            AppProfiles.Use("Node 3");
+            var vm = new NodeX.UI.ViewModels.SettingsViewModel(
+                new NodeConfigService(new JsonFileSettingsStore(Path.Combine(_root, "s.json")), new InMemorySecretStore()));
+            vm.RefreshProfiles();
+
+            // This window ("Node 3") is not listed, and Main is listed without Remove.
+            Assert.Equal(["Main", "Node 2"], vm.OtherProfiles.Select(p => p.DisplayName));
+            Assert.False(vm.OtherProfiles[0].CanRemove);
+
+            var node2 = vm.OtherProfiles[1];
+            node2.AskRemoveCommand.Execute(null);
+            node2.ConfirmRemoveCommand.Execute(null);
+
+            Assert.True(AppProfiles.Exists("Node 2"));
+            Assert.True(vm.HasError);
+            Assert.Contains("Close that window", vm.ErrorText);
+        }
+        finally
+        {
+            AppServices.ProfileOpener = null;
+            AppServices.ProfileIsOpen = null;
+        }
+    }
+
+    [Fact]
     public void PipeNames_MainKeepsTheLinkPipe_OthersGetTheirOwn()
     {
         Assert.Equal(DeepLinkForwarder.DefaultPipeName, DeepLinkForwarder.PipeNameFor(null));

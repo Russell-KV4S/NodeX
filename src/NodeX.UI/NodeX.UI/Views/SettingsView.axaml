@@ -297,13 +297,29 @@
                     <ItemsControl ItemsSource="{Binding OtherProfiles}" IsVisible="{Binding HasOtherProfiles}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:ProfileEntry">
-                                <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,8">
-                                    <TextBlock Grid.Column="0" Text="{Binding DisplayName}" VerticalAlignment="Center"
-                                               Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
-                                    <Button Grid.Column="1" Content="Open" Command="{Binding OpenCommand}" MinWidth="80" VerticalContentAlignment="Center"
-                                            HorizontalContentAlignment="Center" CornerRadius="6"
-                                            AutomationProperties.Name="{Binding DisplayName, StringFormat='Open {0}'}" />
-                                </Grid>
+                                <StackPanel Margin="0,0,0,8" Spacing="6">
+                                    <Grid ColumnDefinitions="*,Auto,Auto">
+                                        <TextBlock Grid.Column="0" Text="{Binding DisplayName}" VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                                        <Button Grid.Column="1" Content="Open" Command="{Binding OpenCommand}" MinWidth="80" VerticalContentAlignment="Center"
+                                                HorizontalContentAlignment="Center" CornerRadius="6"
+                                                AutomationProperties.Name="{Binding DisplayName, StringFormat='Open {0}'}" />
+                                        <Button Grid.Column="2" Content="Remove" Command="{Binding AskRemoveCommand}" IsVisible="{Binding ShowRemoveButton}"
+                                                MinWidth="80" Margin="8,0,0,0" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" CornerRadius="6"
+                                                AutomationProperties.Name="{Binding DisplayName, StringFormat='Remove {0}'}" />
+                                    </Grid>
+                                    <StackPanel IsVisible="{Binding IsConfirmingRemove}" Spacing="6">
+                                        <TextBlock Classes="hint" Margin="0" Text="{Binding ConfirmRemoveText}" />
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <Button Content="Delete" Command="{Binding ConfirmRemoveCommand}" MinWidth="80" CornerRadius="6"
+                                                    HorizontalContentAlignment="Center"
+                                                    AutomationProperties.Name="{Binding DisplayName, StringFormat='Delete {0}'}" />
+                                            <Button Content="Keep" Command="{Binding KeepProfileCommand}" MinWidth="80" CornerRadius="6"
+                                                    HorizontalContentAlignment="Center"
+                                                    AutomationProperties.Name="{Binding DisplayName, StringFormat='Keep {0}'}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </StackPanel>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>

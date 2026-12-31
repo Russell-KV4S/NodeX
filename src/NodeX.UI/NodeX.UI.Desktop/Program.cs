@@ -55,17 +55,38 @@ sealed class Program
     /// <summary>True when no other NodeX window of this user has <paramref name="profile"/> open.</summary>
     private static bool TryClaimProfile(string? profile)
     {
-        string user = new string(Array.ConvertAll((Environment.UserName ?? "user").ToCharArray(),
-            c => char.IsAsciiLetterOrDigit(c) ? c : '_'));
         try
         {
-            _profileMutex = new System.Threading.Mutex(true,
-                $"NodeX.UI.Desktop.instance.{user}.{NodeX.Core.Settings.AppProfiles.Key(profile)}", out bool createdNew);
+            _profileMutex = new System.Threading.Mutex(true, ProfileMutexName(profile), out bool createdNew);
             return createdNew;
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or System.IO.IOException or System.Threading.WaitHandleCannotBeOpenedException)
         {
             // The check itself failed: start rather than refuse to open.
+            return true;
+        }
+    }
+
+    /// <summary>The per-user mutex that marks <paramref name="profile"/> as open (null = main).</summary>
+    private static string ProfileMutexName(string? profile)
+    {
+        string user = new string(Array.ConvertAll((Environment.UserName ?? "user").ToCharArray(),
+            c => char.IsAsciiLetterOrDigit(c) ? c : '_'));
+        return $"NodeX.UI.Desktop.instance.{user}.{NodeX.Core.Settings.AppProfiles.Key(profile)}";
+    }
+
+    /// <summary>True when some NodeX window of this user has <paramref name="profile"/> open (Settings → Remove).</summary>
+    private static bool IsProfileOpen(string? profile)
+    {
+        try
+        {
+            if (!System.Threading.Mutex.TryOpenExisting(ProfileMutexName(profile), out var m)) return false;
+            m.Dispose();
+            return true;
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or System.IO.IOException)
+        {
+            // Exists but cannot be opened: treat it as open, so a folder in use is never deleted.
             return true;
         }
     }
@@ -149,6 +170,8 @@ sealed class Program
         // Run another node: each profile is its own window with its own node number and password (§4.11).
         AppServices.ProfileOpener = DesktopProfiles.Open;
         if (OperatingSystem.IsWindows()) AppServices.ProfileShortcutCreator = DesktopProfiles.CreateDesktopShortcut;
+        AppServices.ProfileIsOpen = IsProfileOpen;
+        if (OperatingSystem.IsWindows()) AppServices.ProfileShortcutRemover = DesktopProfiles.RemoveDesktopShortcut;
         AppServices.HardwareKeyNamer = code =>
             code >= NodeX.Core.HardwarePttMapper.DesktopKeyBase
                 ? ((Avalonia.Input.Key)(code - NodeX.Core.HardwarePttMapper.DesktopKeyBase)).ToString()

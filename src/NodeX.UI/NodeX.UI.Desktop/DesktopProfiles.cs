@@ -66,4 +66,26 @@ internal static class DesktopProfiles
             return "Could not make the desktop shortcut: " + (ex.InnerException ?? ex).Message;
         }
     }
+
+    /// <summary>
+    /// Windows only: deletes "NodeX - &lt;name&gt;" from the desktop after its profile was removed. A missing shortcut
+    /// is fine. Returns an error message, or null.
+    /// </summary>
+    public static string? RemoveDesktopShortcut(string profile)
+    {
+        if (!OperatingSystem.IsWindows()) return null;
+        string? name = AppProfiles.Normalize(profile);
+        if (name == null) return null;
+        try
+        {
+            string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), $"NodeX - {name}.lnk");
+            if (File.Exists(path)) File.Delete(path);
+            return null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            NodeX.Core.Diagnostics.DiagnosticLog.Default.Info("profiles", "Removing the desktop shortcut failed: " + ex.Message);
+            return $"\"{name}\" was removed, but its desktop shortcut could not be deleted: " + ex.Message;
+        }
+    }
 }

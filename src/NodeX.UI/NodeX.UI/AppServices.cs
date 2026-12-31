@@ -284,6 +284,12 @@ public static class AppServices
     /// <summary>Windows: puts a desktop shortcut that opens a profile; returns an error message or null.</summary>
     public static Func<string, string?>? ProfileShortcutCreator { get; set; }
 
+    /// <summary>Desktop: true when a profile's window is open now, so Settings will not delete it from under it.</summary>
+    public static Func<string?, bool>? ProfileIsOpen { get; set; }
+
+    /// <summary>Windows: deletes the desktop shortcut of a removed profile, if there is one; returns an error message or null.</summary>
+    public static Func<string, string?>? ProfileShortcutRemover { get; set; }
+
     /// <summary>Turns a key code into a readable name; set by the head. Falls back to "Key n".</summary>
     public static Func<int, string>? HardwareKeyNamer { get; set; }
 

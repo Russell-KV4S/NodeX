@@ -555,8 +555,9 @@ public partial class SettingsViewModel : ViewModelBase
         if (AppProfiles.Current != null) OtherProfiles.Add(new ProfileEntry(null, OpenProfile));
         foreach (string p in AppProfiles.List())
         {
+            // The window's own profile is never listed, so it cannot be removed from inside itself.
             if (!string.Equals(p, AppProfiles.Current, StringComparison.OrdinalIgnoreCase))
-                OtherProfiles.Add(new ProfileEntry(p, OpenProfile));
+                OtherProfiles.Add(new ProfileEntry(p, OpenProfile, RemoveProfile));
         }
         if (string.IsNullOrWhiteSpace(NewProfileName)) NewProfileName = AppProfiles.SuggestName();
         OnPropertyChanged(nameof(HasOtherProfiles));
@@ -568,6 +569,34 @@ public partial class SettingsViewModel : ViewModelBase
         string? error = AppServices.ProfileOpener?.Invoke(name);
         ErrorText = error ?? "";
         StatusText = error == null ? $"Opening \"{AppProfiles.DisplayName(name)}\" in its own window." : "";
+    }
+
+    /// <summary>
+    /// Deletes an extra profile (after its row's Delete was pressed) and, on Windows, its desktop shortcut. Refused
+    /// while that profile's window is open, since it is still using the folder.
+    /// </summary>
+    private void RemoveProfile(ProfileEntry entry)
+    {
+        StatusText = "";
+        ErrorText = "";
+        if (entry.Name is not { } name) return;
+        if (AppServices.ProfileIsOpen?.Invoke(name) == true)
+        {
+            ErrorText = $"\"{name}\" is open in another window. Close that window, then press Remove again.";
+            return;
+        }
+        try { AppProfiles.Delete(name); }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            ErrorText = $"Could not remove \"{name}\": " + ex.Message;
+            RefreshProfiles();
+            return;
+        }
+
+        string? shortcutError = AppServices.ProfileShortcutRemover?.Invoke(name);
+        RefreshProfiles();
+        ErrorText = shortcutError ?? "";
+        StatusText = $"Removed \"{name}\".";
     }
 
     /// <summary>

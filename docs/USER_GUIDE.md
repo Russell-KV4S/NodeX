@@ -124,7 +124,7 @@ Choose a theme, text size (100% to 150%), your own theme colors and favorite but
 | Favorite nodes | The same list as your stars | Empty |
 | Private nodes | Opens the private node list | |
 
-On Windows and other desktops, **Run another node** opens a second window with its own node number, password, favorites and audio devices.
+On Windows and other desktops, **Run another node** opens a second window with its own node number, password, favorites and audio devices. To get rid of one you no longer want, close its window, press **Remove** beside it, then **Delete**. That deletes its settings, logs and recordings on this computer and, on Windows, its desktop shortcut. The main NodeX can't be removed.
 
 ### Push-to-talk and audio
 
