@@ -47,6 +47,11 @@ jobs:
         run: |
           set -euo pipefail
           zip='NodeX-${{ matrix.rid }}.zip'
+          # A rebuilt zip would not match its published checksum, so never replace one.
+          if gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name' | grep -qx "$zip"; then
+            echo "$zip is already in $RELEASE_TAG"
+            exit 0
+          fi
           cd "$RUNNER_TEMP/release-assets"
           mkdir sums
           gh release download "$RELEASE_TAG" --pattern SHA256SUMS.txt --dir sums
