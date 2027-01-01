@@ -47,6 +47,23 @@ public static partial class AprsPacket
         return text.Length > MaxCommentLength ? text[..MaxCommentLength] : text;
     }
 
+    /// <summary>
+    /// The comment for one beacon. With <paramref name="addLinkedNode"/>, <paramref name="linkedNode"/> (the public node
+    /// the user transmits to; null when there is none) is appended, and only the user's text is shortened to make room.
+    /// The user's own node number is never sent while the option is on.
+    /// </summary>
+    public static string Comment(string? userComment, bool addLinkedNode, string nodeNumber, string? linkedNode)
+    {
+        string user = CleanComment(userComment);
+        if (!addLinkedNode) return user.Length > 0 ? user : $"NodeX node {nodeNumber}";
+        if (string.IsNullOrEmpty(linkedNode)) return user.Length > 0 ? user : "NodeX";
+
+        string node = $"NodeX listening ASL-{linkedNode}";
+        int room = Math.Max(0, MaxCommentLength - node.Length - 1);
+        if (user.Length > room) user = user[..room].TrimEnd();
+        return user.Length > 0 ? $"{user} {node}" : node;
+    }
+
     public static string Position(string callsign, GeoFix fix, AprsSymbol symbol, string? comment)
     {
         char code = symbol switch { AprsSymbol.Car => '>', AprsSymbol.House => '-', _ => '[' };

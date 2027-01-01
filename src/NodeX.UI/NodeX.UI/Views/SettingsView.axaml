@@ -653,6 +653,11 @@
                             <TextBox AutomationProperties.Name="APRS comment" Text="{Binding AprsComment}" PlaceholderText="NodeX node and your node number" MaxLength="43" />
                         </StackPanel>
                         <StackPanel>
+                            <CheckBox Content="Add linked node to comment" IsChecked="{Binding AprsAddLinkedNode}" />
+                            <TextBlock Classes="hint" Margin="0"
+                                       Text="Adds &quot;NodeX listening ASL-&lt;node&gt;&quot; for the node you transmit to, shortening your comment if needed. Private nodes are not shown. Your own node number is not sent." />
+                        </StackPanel>
+                        <StackPanel>
                             <TextBlock Classes="label" Text="APRS-IS server" />
                             <TextBox AutomationProperties.Name="APRS server" Text="{Binding AprsServer}" />
                         </StackPanel>

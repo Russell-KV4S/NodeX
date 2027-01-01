@@ -233,6 +233,21 @@ public class NodeRuntimeMultiLinkTests : IDisposable
     }
 
     [Fact]
+    public async Task AnnouncedNode_FollowsTheTransmitChoice()
+    {
+        await using var rt = await CreateAsync();
+        Assert.Null(rt.AnnouncedNode);
+        await LinkAsync(rt, "2000");
+        await LinkAsync(rt, "3000");
+        await Wait.UntilAsync(() => rt.AnnouncedNode == "2000");
+
+        Assert.True(rt.SetTransmitNode("3000"));
+        Assert.Equal("3000", rt.AnnouncedNode);
+        Assert.True(rt.SetTransmitNode(null));
+        Assert.Null(rt.AnnouncedNode);
+    }
+
+    [Fact]
     public async Task ChoosingAnotherTransmitNode_ReleasesTheKey_AndMovesTheRight()
     {
         await using var rt = await CreateAsync();

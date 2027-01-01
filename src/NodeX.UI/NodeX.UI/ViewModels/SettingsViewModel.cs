@@ -507,6 +507,9 @@ public partial class SettingsViewModel : ViewModelBase
     public partial string AprsComment { get; set; } = "";
 
     [ObservableProperty]
+    public partial bool AprsAddLinkedNode { get; set; }
+
+    [ObservableProperty]
     public partial string AprsServer { get; set; } = NodeSettings.AprsDefaultServer;
 
     public string AprsStatusText => AppServices.AprsBeacon?.Status ?? "";
@@ -856,6 +859,7 @@ public partial class SettingsViewModel : ViewModelBase
         AprsIntervalText = s.AprsIntervalMinutes.ToString(CultureInfo.InvariantCulture);
         AprsSymbolIndex = (int)s.AprsSymbol;
         AprsComment = s.AprsComment;
+        AprsAddLinkedNode = s.AprsAddLinkedNode;
         AprsServer = s.AprsServer;
         CastAppId = s.CastAppId;
         CastMuteLocalSpeaker = s.CastMuteLocalSpeaker;
@@ -1105,6 +1109,7 @@ public partial class SettingsViewModel : ViewModelBase
             AprsIntervalMinutes = aprsMinutes,
             AprsSymbol = (NodeX.Core.Aprs.AprsSymbol)Math.Max(0, AprsSymbolIndex),
             AprsComment = AprsComment,
+            AprsAddLinkedNode = AprsAddLinkedNode,
             AprsServer = AprsServer
         };
 

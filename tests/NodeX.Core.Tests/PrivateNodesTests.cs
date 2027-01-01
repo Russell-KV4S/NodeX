@@ -359,6 +359,11 @@ public class PrivateNodesTests
         await Task.Delay(80);
         Assert.Equal(0, dirHttp.Calls);
 
+        // A private node is linked and is the transmit node, but its number is never announced on APRS.
+        await Wait.UntilAsync(() => runtime.Link?.Session.State == Iax2SessionState.Connected);
+        Assert.Equal("1999", runtime.TransmitNode);
+        Assert.Null(runtime.AnnouncedNode);
+
         // Refusal 1: another private node with same number 1999 on a different host/port.
         var otherPriv = new ManualNodeAddress("1999", "club-b.local", remoteB.EndPoint.Port);
         var ex1 = await Assert.ThrowsAsync<InvalidOperationException>(() => runtime.ConnectAsync(otherPriv, "Club B"));

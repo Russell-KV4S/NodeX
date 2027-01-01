@@ -497,6 +497,20 @@ public sealed class NodeRuntime : IAsyncDisposable
         }
     }
 
+    /// <summary>
+    /// The transmit node while its call is up, for the APRS comment; null when none is chosen, the call is not
+    /// connected, or it is a private node (whose number is never published).
+    /// </summary>
+    public string? AnnouncedNode
+    {
+        get
+        {
+            lock (_connLock)
+                return _connections.FirstOrDefault(c => c.Node == _transmitNode) is
+                    { IsPrivate: false, Link.Session.State: Iax2SessionState.Connected } c ? c.Node : null;
+        }
+    }
+
     /// <summary>Shared remote-RX tracker used by Android Auto and activity ordering.</summary>
     public RxActivity RxActivity => _rxActivity;
 

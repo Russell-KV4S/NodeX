@@ -476,6 +476,7 @@ Rules: the node number is validated like any node number (3–7 digits). `host` 
 - Interval in minutes: 5 to 60, default 10. No faster option.
 - Symbol: person (default), car or house.
 - Comment, up to 43 characters, default `NodeX node <number>`. Never includes private node names or hosts.
+- Add linked node to comment, **off by default** (idea from KB4MDD). On: `<comment> NodeX listening ASL-<node>`, where the node is the public transmit node with a connected call (`NodeRuntime.AnnouncedNode`); only the user's text is shortened. Nothing to announce (not linked, no transmit node, or a private one): the comment alone, or `NodeX` if blank, so the user's own node number is not sent. Read when a beacon is due; a link change never adds one.
 - Server and port: default `rotate.aprs2.net:14580`.
 
 **Sending** (Core, pure .NET, behind a location interface so it tests without a phone):

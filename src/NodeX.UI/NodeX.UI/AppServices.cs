@@ -369,7 +369,8 @@ public static class AppServices
                     runtime.ConfigService.GetAprsPasscodeAsync,
                     () => !runtime.HasExited && (runtime.IsRegistered || runtime.Background.IsLinked),
                     location,
-                    _version!.Split(' ')[0]);
+                    _version!.Split(' ')[0],
+                    linkedNode: () => runtime.AnnouncedNode);
                 AprsBeacon.Start();
             }
             IsInitialized = true;

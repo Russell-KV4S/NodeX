@@ -240,6 +240,9 @@ public sealed record NodeSettings
     /// <summary>Blank sends "NodeX node &lt;number&gt;".</summary>
     public string AprsComment { get; init; } = "";
 
+    /// <summary>Adds "NodeX listening ASL-&lt;node&gt;" for the public node being transmitted to.</summary>
+    public bool AprsAddLinkedNode { get; init; }
+
     public string AprsServer { get; init; } = AprsDefaultServer;
 
     /// <summary>

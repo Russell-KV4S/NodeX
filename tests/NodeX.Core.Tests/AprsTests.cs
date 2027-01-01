@@ -40,15 +40,55 @@ public class AprsTests
         Assert.Equal(43, AprsPacket.CleanComment(new string('x', 80)).Length);
     }
 
+    [Theory]
+    [InlineData("Mobile", "53431", "Mobile NodeX listening ASL-53431")]
+    [InlineData("", "53431", "NodeX listening ASL-53431")]
+    [InlineData("Mobile", null, "Mobile")]
+    [InlineData("", null, "NodeX")]
+    public void LinkedComment_AddsTheNodeOnlyWhenLinked(string user, string? node, string expected) =>
+        Assert.Equal(expected, AprsPacket.Comment(user, true, "2000", node));
+
+    [Fact]
+    public void LinkedComment_TooLong_TrimsTheUsersTextNeverTheNode()
+    {
+        string comment = AprsPacket.Comment(new string('x', 43), true, "2000", "1234567");
+        Assert.Equal(new string('x', 15) + " NodeX listening ASL-1234567", comment);
+        Assert.Equal(AprsPacket.MaxCommentLength, comment.Length);
+    }
+
+    [Fact]
+    public void LinkedComment_Off_IsUnchanged()
+    {
+        Assert.Equal("Mobile", AprsPacket.Comment("Mobile", false, "2000", "53431"));
+        Assert.Equal("NodeX node 2000", AprsPacket.Comment("", false, "2000", "53431"));
+    }
+
+    [Fact]
+    public async Task LinkChange_ShowsOnTheNextScheduledBeacon_WithoutAnExtraOne()
+    {
+        string? node = "53431";
+        var (beacon, sent, clock, _) = Create(
+            new NodeSettings { AprsEnabled = true, AprsCallsign = "N0CALL", AprsAddLinkedNode = true },
+            linkedNode: () => node);
+        await beacon.TickAsync();
+        node = "2000";
+        clock.Now += TimeSpan.FromMinutes(1);
+        Assert.False(await beacon.TickAsync());
+        clock.Now += TimeSpan.FromMinutes(9);
+        Assert.True(await beacon.TickAsync());
+        Assert.EndsWith("[NodeX listening ASL-53431", sent[0]);
+        Assert.EndsWith("[NodeX listening ASL-2000", sent[1]);
+    }
+
     private static (AprsBeacon Beacon, List<string> Sent, Clock Clock, Location Location) Create(
-        NodeSettings? settings = null, Func<bool>? online = null)
+        NodeSettings? settings = null, Func<bool>? online = null, Func<string?>? linkedNode = null)
     {
         var clock = new Clock();
         var location = new Location(clock);
         var sent = new List<string>();
         var s = settings ?? new NodeSettings { AprsEnabled = true, AprsCallsign = "N0CALL-7", NodeNumber = "2000" };
         var beacon = new AprsBeacon(() => s, _ => Task.FromResult<string?>("12345"), online ?? (() => true), location,
-            "1.0", (_, _, _, _, _, packet, _) => { sent.Add(packet); return Task.FromResult<string?>(null); }, clock);
+            "1.0", (_, _, _, _, _, packet, _) => { sent.Add(packet); return Task.FromResult<string?>(null); }, clock, linkedNode);
         return (beacon, sent, clock, location);
     }
 

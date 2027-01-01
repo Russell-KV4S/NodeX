@@ -26,6 +26,7 @@ public sealed class AprsBeacon : IAsyncDisposable
     private readonly Func<NodeSettings> _settings;
     private readonly Func<CancellationToken, Task<string?>> _passcode;
     private readonly Func<bool> _online;
+    private readonly Func<string?> _linkedNode;
     private readonly ILocationSource _location;
     private readonly string _version;
     private readonly AprsSender _send;
@@ -37,11 +38,13 @@ public sealed class AprsBeacon : IAsyncDisposable
     private Task? _loop;
 
     public AprsBeacon(Func<NodeSettings> settings, Func<CancellationToken, Task<string?>> passcode, Func<bool> online,
-        ILocationSource location, string version, AprsSender? send = null, TimeProvider? time = null)
+        ILocationSource location, string version, AprsSender? send = null, TimeProvider? time = null,
+        Func<string?>? linkedNode = null)
     {
         _settings = settings;
         _passcode = passcode;
         _online = online;
+        _linkedNode = linkedNode ?? (() => null);
         _location = location;
         _version = version.Replace(' ', '-');
         _send = send ?? AprsIsClient.SendAsync;
@@ -98,7 +101,8 @@ public sealed class AprsBeacon : IAsyncDisposable
             }
 
             _lastAttempt = now;
-            string comment = s.AprsComment.Length > 0 ? s.AprsComment : $"NodeX node {s.NodeNumber}";
+            // Read only when a beacon is due: a link change shows on the next one and never adds a send.
+            string comment = AprsPacket.Comment(s.AprsComment, s.AprsAddLinkedNode, s.NodeNumber, _linkedNode());
             string packet = AprsPacket.Position(s.AprsCallsign, fix, s.AprsSymbol, comment);
             string? error = await _send(host, port, s.AprsCallsign, passcode!, _version, packet, cancellationToken);
             Report(error ?? "Position sent.");
