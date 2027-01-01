@@ -7,6 +7,7 @@ NodeX shows up in the car as a **media app** with your active links and favorite
 | | Google Play edition | Full edition (GitHub APK) |
 |---|---|---|
 | Listen, switch nodes, mute, disconnect | yes | yes |
+| **Transmit here** and transmit status on the car screen | no (choose the transmit node on the phone) | yes |
 | Talk button and steering-wheel talk | no | yes, off until you turn it on |
 
 To see which you have, look at the version shown in NodeX Settings: it ends in **Google Play** or **Full · GitHub**.

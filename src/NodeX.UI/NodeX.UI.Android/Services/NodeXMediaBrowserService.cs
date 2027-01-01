@@ -48,6 +48,8 @@ public sealed class NodeXMediaBrowserService : MediaBrowserService, AudioManager
     private Action? _changed;
     private readonly object _gate = new();
 
+    // False in the Play edition. Not const, so the compiler does not report the hidden branches as unreachable.
+    private static readonly bool ShowCarTransmit = BuildFlavor.CarTalkAllowed;
     private const string TalkAction = "nodex.talk";
     private const string MuteAction = "nodex.mute";
     private const string DisconnectAction = "nodex.disconnect";
@@ -782,9 +784,9 @@ public sealed class NodeXMediaBrowserService : MediaBrowserService, AudioManager
         bool keyed = CarTransmit.AnyKeyed(rt);
         // Who is talking: the last set RefreshTalkers decided to show (not recomputed here, so it cannot flicker).
         if (code == PlaybackStateCode.Playing && _talkers.Length > 0)
-            subtitle = (isTx ? "TRANSMIT HERE · " : "Listen only · ") + "Hearing " + _talkers
+            subtitle = (!ShowCarTransmit ? "" : isTx ? "TRANSMIT HERE · " : "Listen only · ") + "Hearing " + _talkers
                        + (activeCount > 1 ? $" ({activeCount} links)" : "");
-        if (keyed && code == PlaybackStateCode.Playing) subtitle = "TRANSMITTING";
+        if (ShowCarTransmit && keyed && code == PlaybackStateCode.Playing) subtitle = "TRANSMITTING";
         if (_notice != null && code != PlaybackStateCode.Error) subtitle = _notice;
 
         var builder = new PlaybackState.Builder()
@@ -794,7 +796,9 @@ public sealed class NodeXMediaBrowserService : MediaBrowserService, AudioManager
         // The node's buttons, in the order of the phone's card. Talk comes first so it gets the most prominent slot.
         if (node != null && _error == null && conn != null)
         {
-            if (isTx || keyed)
+            // Play edition: no Talk, Stop talking or Transmit here on the car screen.
+            if (!ShowCarTransmit) { }
+            else if (isTx || keyed)
             {
                 // Only with "Talk from the car" on; "Stop talking" is offered whenever something is keyed.
                 if (rt.Config.Settings.CarPtt || keyed)

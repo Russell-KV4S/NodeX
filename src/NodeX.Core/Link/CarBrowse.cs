@@ -150,8 +150,11 @@ public static class CarBrowse
     public static IReadOnlyList<CarBrowseItem> BuildFavoritesItems(
         NodeSettings settings,
         IReadOnlyList<string>? connectedNodes = null,
-        string? transmitNode = null)
+        string? transmitNode = null,
+        bool showTransmit = BuildFlavor.CarTalkAllowed)
     {
+        // The Play edition's car screen never says or shows which node is transmitted to.
+        if (!showTransmit) transmitNode = null;
         var items = new List<CarBrowseItem>();
         var connectedSet = connectedNodes != null ? new HashSet<string>(connectedNodes) : [];
 
@@ -160,7 +163,8 @@ public static class CarBrowse
             if (string.IsNullOrWhiteSpace(node)) continue;
             bool isConnected = connectedSet.Contains(node);
             string subtitle = isConnected
-                ? (node == transmitNode ? $"Node {node} • Connected (Transmit)" : $"Node {node} • Connected (Listen)")
+                ? (!showTransmit ? $"Node {node} • Connected"
+                    : node == transmitNode ? $"Node {node} • Connected (Transmit)" : $"Node {node} • Connected (Listen)")
                 : $"Node {node}";
             var icon = !isConnected ? CarIcon.Favorite : node == transmitNode ? CarIcon.Transmit : CarIcon.Listen;
             items.Add(new CarBrowseItem(node, TitleFor(settings, node), true, subtitle, icon));
@@ -172,7 +176,8 @@ public static class CarBrowse
             bool isConnected = connectedSet.Contains(priv.Node);
             string title = !string.IsNullOrWhiteSpace(priv.Name) ? $"{priv.Name.Trim()} (Private)" : $"Node {priv.Node} (Private)";
             string subtitle = isConnected
-                ? (priv.Node == transmitNode
+                ? (!showTransmit ? $"Private · Node {priv.Node} • Connected"
+                    : priv.Node == transmitNode
                     ? $"Private · Node {priv.Node} • Connected (Transmit)"
                     : $"Private · Node {priv.Node} • Connected (Listen)")
                 : $"Private · Node {priv.Node}";
@@ -224,17 +229,18 @@ public static class CarBrowse
         NodeSettings settings,
         IReadOnlyList<NodeConnection> connections,
         string? transmitNode,
-        IReadOnlySet<string>? talkingNodes = null)
+        IReadOnlySet<string>? talkingNodes = null,
+        bool showTransmit = BuildFlavor.CarTalkAllowed)
     {
         var items = new List<CarBrowseItem>();
         foreach (var conn in OrderActiveConnections(connections, settings.SortLinksByActivity))
         {
             string node = conn.Node;
-            bool isTx = node == transmitNode;
+            bool isTx = showTransmit && node == transmitNode;
             bool isTalking = talkingNodes?.Contains(node) == true;
             bool isConnected = conn.Link?.Session.State == Iax2SessionState.Connected;
 
-            string status = StatusLine(isTx, isConnected, conn.Reconnect.Active, isTalking, conn.Muted);
+            string status = StatusLine(isTx, isConnected, conn.Reconnect.Active, isTalking, conn.Muted, showTransmit);
             string title = conn.IsPrivate
                 ? (!string.IsNullOrWhiteSpace(conn.PrivateName)
                     ? $"{conn.Node} · {conn.PrivateName} (Private)"
@@ -257,11 +263,14 @@ public static class CarBrowse
 
     /// <summary>
     /// One node's status as the phone's card shows it, on one line: "TRANSMIT HERE · Connected · Hearing now",
-    /// "Listen only · Reconnecting…", "Listen only · Connected · Muted".
+    /// "Listen only · Reconnecting…", "Listen only · Connected · Muted". Without <paramref name="showTransmit"/>
+    /// (Play edition) the transmit/listen part is left out.
     /// </summary>
-    public static string StatusLine(bool isTransmit, bool connected, bool reconnecting, bool hearing, bool muted)
+    public static string StatusLine(bool isTransmit, bool connected, bool reconnecting, bool hearing, bool muted,
+        bool showTransmit = BuildFlavor.CarTalkAllowed)
     {
-        var parts = new List<string> { isTransmit ? "TRANSMIT HERE" : "Listen only" };
+        var parts = new List<string>();
+        if (showTransmit) parts.Add(isTransmit ? "TRANSMIT HERE" : "Listen only");
         parts.Add(connected ? "Connected" : reconnecting ? "Reconnecting…" : "Connecting…");
         if (connected && hearing) parts.Add("Hearing now");
         if (muted) parts.Add("Muted");

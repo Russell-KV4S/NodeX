@@ -4,7 +4,7 @@ Changes that have shipped on GitHub but **not yet on Google Play**. When the nex
 block below into Play Console's release notes, then move the entry under "Play releases" and empty "Pending".
 
 **Last Play release:** 1.53 (code 56), production and closed Alpha (in review), 2026-12-13.
-**In review:** code 63 (1.57 with APRS position, listen-only car), sent 2026-12-30.
+**Rejected:** code 63 (1.57 with APRS position), 2027-01-01, Android Auto "Category not permitted". **In review:** code 67, sent 2027-01-01.
 
 Rules:
 - Play limit is **500 characters per language**; Re-count after every edit (`wc -m`).
@@ -14,11 +14,14 @@ Rules:
 
 ## Pending
 
-1.60 (1.58 adds nothing that code 63 does not already have; 1.59 is desktop only).
+1.60 (code 67): everything since 1.53, since codes 59, 62 and 63 were rejected.
 
 ```
 <en-US>
-APRS position can add the node you transmit to in its comment (off by default).
+New: optional APRS position, off by default. It can add the node you transmit to in its comment.
+New: remove a private node from its edit screen.
+The car screen is for listening only; choose the transmit node on the phone.
+Fixes for favourites activity and Bluetooth button logging.
 </en-US>
 ```
 

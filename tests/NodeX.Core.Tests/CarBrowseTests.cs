@@ -195,6 +195,28 @@ public class CarBrowseTests
         Assert.Equal(expected, CarBrowse.StatusLine(tx, connected, reconnecting, hearing, muted));
     }
 
+    [Theory]
+    [InlineData(true, true, false, true, false, "Connected · Hearing now")]
+    [InlineData(false, true, false, false, true, "Connected · Muted")]
+    [InlineData(false, false, true, false, false, "Reconnecting…")]
+    public void Status_line_says_nothing_about_transmit_when_hidden(bool tx, bool connected, bool reconnecting, bool hearing, bool muted, string expected)
+    {
+        Assert.Equal(expected, CarBrowse.StatusLine(tx, connected, reconnecting, hearing, muted, showTransmit: false));
+    }
+
+    [Fact]
+    public void Rows_show_no_transmit_node_when_hidden()
+    {
+        var s = Settings("2000");
+        var active = CarBrowse.BuildActiveItems(s, [new NodeConnection("2000")], transmitNode: "2000", showTransmit: false);
+        var favorites = CarBrowse.BuildFavoritesItems(s, ["2000"], "2000", showTransmit: false);
+
+        Assert.Equal(CarIcon.Listen, active[0].Icon);
+        Assert.Equal("Connecting…", active[0].Subtitle);
+        Assert.Equal(CarIcon.Listen, favorites[0].Icon);
+        Assert.Equal("Node 2000 • Connected", favorites[0].Subtitle);
+    }
+
     [Fact]
     public void Card_title_is_number_and_label_or_just_the_number()
     {

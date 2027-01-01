@@ -12,7 +12,7 @@
   -->
   <PropertyGroup>
     <NodeXVersion>1.60</NodeXVersion>
-    <NodeXVersionCode>66</NodeXVersionCode>
+    <NodeXVersionCode>67</NodeXVersionCode>
     <Version>$(NodeXVersion)</Version>
     <NodeXBuildRoot Condition="'$(NODEX_BUILD_ROOT)' != ''">$([MSBuild]::EnsureTrailingSlash('$(NODEX_BUILD_ROOT)'))</NodeXBuildRoot>
     <NodeXBuildRoot Condition="'$(NodeXBuildRoot)' == ''">$([System.Environment]::GetFolderPath(SpecialFolder.LocalApplicationData))\NodeX\build\</NodeXBuildRoot>

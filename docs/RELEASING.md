@@ -7,6 +7,7 @@ NodeX ships in two editions built from the **same branch** (`main`). There is no
 | Build property | none (default) | `-p:PlayStore=true` (defines `PLAY_STORE`) |
 | Phone push-to-talk, Bluetooth PTT, headset media key | yes | yes |
 | Android Auto: browse, listen, mute, switch nodes | yes | yes |
+| Android Auto: **Transmit here**, transmit wording and icon | yes | **hidden** |
 | Android Auto: **Talk button and steering-wheel talk** | yes (off until enabled in Settings) | **removed** (code path disabled, Settings options hidden) |
 | Package format | `.apk` | `.aab` |
 

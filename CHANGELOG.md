@@ -1,5 +1,9 @@
 # Change log
 
+## 2027-01-01: Google Play edition, code 67
+
+- **No transmit controls in the car (Play edition):** Google rejected code 63 for Android Auto ("Category not permitted"). The Play car screen no longer has **Transmit here** or **Stop talking**, and shows no transmit wording or icon. The full GitHub edition is unchanged.
+
 ## 2026-12-31: 1.60 / code 66
 
 - **APRS comment can show the linked node (Android):** Settings → APRS position → **Add linked node to comment**, off by default, adds `NodeX listening ASL-<node>` for the node you transmit to. Idea from Danny Lloyd, KB4MDD.
