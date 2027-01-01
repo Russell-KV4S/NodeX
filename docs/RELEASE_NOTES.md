@@ -1,3 +1,9 @@
+NodeX 1.60 can **show your linked node on APRS** (Android): turn on Settings → APRS position → **Add linked node to comment** and your comment gets `NodeX listening ASL-<node>` for the node you transmit to. It is off until you turn it on, positions on APRS are public, and private nodes are never shown. A change of node shows at the next position. Thanks to Danny Lloyd, KB4MDD, for the idea.
+
+Automated builds and the Core and headless UI tests pass. **Not yet tried on a phone or seen on aprs.fi.** A sideloaded APK will not install over the Google Play version, or the other way round; uninstall one first.
+
+**From 1.59**
+
 NodeX 1.59 lets you **remove an extra node window** on the desktop. In Settings → Run another node, press **Remove** beside the node, then **Delete**. That deletes its node number, password, favourites, logs and recordings on this computer and, on Windows, its desktop shortcut. Close that node's window first. The main NodeX can't be removed. Thanks to Dave for asking.
 
 Automated builds and the Core and headless UI tests pass. **Not yet tried in the running app.** Android is unchanged. A sideloaded APK will not install over the Google Play version, or the other way round; uninstall one first.

@@ -14,7 +14,13 @@ Rules:
 
 ## Pending
 
-Nothing: 1.58 adds nothing that code 63 does not already have, and 1.59 changes only the desktop app.
+1.60 (1.58 adds nothing that code 63 does not already have; 1.59 is desktop only).
+
+```
+<en-US>
+APRS position can add the node you transmit to in its comment (off by default).
+</en-US>
+```
 
 ## Play releases
 
